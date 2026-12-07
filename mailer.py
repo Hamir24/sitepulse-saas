@@ -7,7 +7,9 @@ Gère la génération des e-mails HTML professionnels et l'expédition via Resen
 import os
 import sys
 import json
+import re
 import smtplib
+from html import escape as html_escape
 import urllib.request
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -17,42 +19,81 @@ CONFIG_FILE = "config.json"
 OUTBOX_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reports", "emails_outbox")
 
 def get_email_config():
+    config = {
+        "provider": "outbox",
+        "from_email": "SitePulse AI <alerts@sitepulse-ai.com>",
+        "resend_api_key": "",
+        "smtp_host": "",
+        "smtp_port": 587,
+        "smtp_user": "",
+        "smtp_pass": ""
+    }
     cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), CONFIG_FILE)
     if os.path.exists(cfg_path):
         try:
             with open(cfg_path, "r", encoding="utf-8") as f:
-                return json.load(f).get("email_settings", {})
+                file_config = json.load(f).get("email_settings", {})
+            if isinstance(file_config, dict):
+                config.update(file_config)
         except Exception:
             pass
-    return {
-        "provider": "outbox", # "resend", "smtp" ou "outbox"
-        "from_email": "SitePulse AI <alerts@sitepulse-ai.com>",
-        "resend_api_key": os.environ.get("RESEND_API_KEY", ""),
-        "smtp_host": os.environ.get("SMTP_HOST", ""),
-        "smtp_port": int(os.environ.get("SMTP_PORT", 587)),
-        "smtp_user": os.environ.get("SMTP_USER", ""),
-        "smtp_pass": os.environ.get("SMTP_PASS", "")
+
+    env_fields = {
+        "provider": "EMAIL_PROVIDER",
+        "from_email": "EMAIL_FROM",
+        "resend_api_key": "RESEND_API_KEY",
+        "smtp_host": "SMTP_HOST",
+        "smtp_port": "SMTP_PORT",
+        "smtp_user": "SMTP_USER",
+        "smtp_pass": "SMTP_PASS"
     }
+    for field, env_name in env_fields.items():
+        value = os.environ.get(env_name)
+        if value:
+            config[field] = value
+
+    try:
+        config["smtp_port"] = int(config.get("smtp_port", 587))
+    except (TypeError, ValueError):
+        config["smtp_port"] = 587
+    return config
+
 
 def generate_email_html(client_name, site_url, audit_data):
-    score = audit_data.get("score", 0)
+    def safe_number(value, default=0, minimum=0, maximum=100):
+        try:
+            return max(minimum, min(maximum, int(value)))
+        except (TypeError, ValueError):
+            return default
+
+    score = safe_number(audit_data.get("score", 0))
+    safe_client_name = html_escape(str(client_name or "Client"), quote=True)
+    safe_site_url = html_escape(str(site_url or ""), quote=True)
     badge_color = "#10b981" if score >= 80 else ("#f59e0b" if score >= 50 else "#ef4444")
     badge_label = "🟢 Excellent" if score >= 80 else ("🟡 Moyen" if score >= 50 else "🔴 Critique")
     
     metrics = audit_data.get("metrics", {})
-    response_time = audit_data.get("response_time_ms", 0)
-    status_code = audit_data.get("status_code", 200)
-    cms = metrics.get("cms_detected", "Non détecté")
+    if not isinstance(metrics, dict):
+        metrics = {}
+    response_time = safe_number(audit_data.get("response_time_ms", 0), maximum=10_000_000)
+    status_code = safe_number(audit_data.get("status_code", 200), default=200, maximum=599)
+    cms = html_escape(str(metrics.get("cms_detected", "Non détecté") or "Non détecté"), quote=True)
     
     alerts_html = ""
-    for a in audit_data.get("alertes", []):
-        alerts_html += f"<li style='margin-bottom:8px; color:#f87171;'>⚠️ {a}</li>"
+    alerts = audit_data.get("alertes", [])
+    if not isinstance(alerts, list):
+        alerts = []
+    for alert in alerts:
+        alerts_html += f"<li style='margin-bottom:8px; color:#f87171;'>⚠️ {html_escape(str(alert), quote=True)}</li>"
     if not alerts_html:
         alerts_html = "<li style='color:#34d399;'>✅ Aucune anomalie détectée cette nuit ! Tout fonctionne à merveille.</li>"
 
     recs_html = ""
-    for i, r in enumerate(audit_data.get("recommandations", []), 1):
-        recs_html += f"<li style='margin-bottom:8px; color:#cbd5e1;'><strong>{i}.</strong> {r}</li>"
+    recommendations = audit_data.get("recommandations", [])
+    if not isinstance(recommendations, list):
+        recommendations = []
+    for i, recommendation in enumerate(recommendations, 1):
+        recs_html += f"<li style='margin-bottom:8px; color:#cbd5e1;'><strong>{i}.</strong> {html_escape(str(recommendation), quote=True)}</li>"
     if not recs_html:
         recs_html = "<li style='color:#cbd5e1;'>Votre site respecte toutes les bonnes pratiques SEO et sécurité.</li>"
 
@@ -71,14 +112,14 @@ def generate_email_html(client_name, site_url, audit_data):
     <!-- Header -->
     <div style="background:linear-gradient(135deg, #4f46e5, #7c3aed); padding:24px 30px; text-align:center;">
       <h1 style="color:#ffffff; margin:0; font-size:24px; font-weight:800; letter-spacing:-0.5px;">⚡ SitePulse AI</h1>
-      <p style="color:#e0e7ff; margin:4px 0 0; font-size:13px;">Rapport d'inspection nocturne automatisé</p>
+      <p style="color:#e0e7ff; margin:4px 0 0; font-size:13px;">Rapport d'audit technique SitePulse AI</p>
     </div>
 
     <!-- Body -->
     <div style="padding:30px;">
-      <p style="font-size:16px; color:#cbd5e1; margin-top:0;">Bonjour <strong>{client_name}</strong>,</p>
+      <p style="font-size:16px; color:#cbd5e1; margin-top:0;">Bonjour <strong>{safe_client_name}</strong>,</p>
       <p style="font-size:14px; color:#94a3b8; line-height:1.6;">
-        Notre robot a inspecté votre site web <strong>{site_url}</strong> cette nuit à minuit. Voici le bilan de santé technique :
+        Nous avons audité votre site web <strong>{safe_site_url}</strong>. Voici le bilan de santé technique :
       </p>
 
       <!-- Score Card -->
@@ -147,6 +188,10 @@ def send_audit_email(client_email, client_name, site_url, audit_data):
         return False, "E-mail destinataire manquant"
 
     cfg = get_email_config()
+    site_url = str(site_url or "").replace("\r", " ").replace("\n", " ")
+    client_email = str(client_email or "").strip()
+    if "\r" in client_email or "\n" in client_email:
+        return False, "Adresse e-mail invalide"
     subject = f"⚡ Rapport de Santé Quotidien ({audit_data.get('score', 0)}/100) — {site_url}"
     html_content = generate_email_html(client_name, site_url, audit_data)
     
@@ -195,7 +240,7 @@ def send_audit_email(client_email, client_name, site_url, audit_data):
 
     # 3. Fallback : Sauvegarde dans Outbox (Simulation sans échec)
     os.makedirs(OUTBOX_DIR, exist_ok=True)
-    slug = client_email.replace("@", "_at_").replace(".", "_")
+    slug = re.sub(r"[^A-Za-z0-9_-]", "_", client_email)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_path = os.path.join(OUTBOX_DIR, f"email_{slug}_{timestamp}.html")
     with open(file_path, "w", encoding="utf-8") as f:
