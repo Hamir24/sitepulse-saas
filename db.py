@@ -224,17 +224,24 @@ def get_user_sites(user_id, is_admin=False):
         cursor = conn.cursor()
         if is_admin:
             cursor.execute("""
-                SELECT s.id, s.name, s.url, s.active, s.created_at, u.name as owner_name, u.email as owner_email
+                SELECT s.id, s.name, s.url, s.active, s.created_at,
+                       u.name as owner_name, u.email as owner_email,
+                       (SELECT MAX(a.date) FROM audits a WHERE a.site_id = s.id) AS last_audit_at,
+                       (SELECT a.score FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_score,
+                       (SELECT a.status_code FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_status_code
                 FROM sites s
                 JOIN users u ON s.user_id = u.id
                 ORDER BY s.id DESC
             """)
         else:
             cursor.execute("""
-                SELECT id, name, url, active, created_at
-                FROM sites
-                WHERE user_id = ?
-                ORDER BY id DESC
+                SELECT s.id, s.name, s.url, s.active, s.created_at,
+                       (SELECT MAX(a.date) FROM audits a WHERE a.site_id = s.id) AS last_audit_at,
+                       (SELECT a.score FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_score,
+                       (SELECT a.status_code FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_status_code
+                FROM sites s
+                WHERE s.user_id = ?
+                ORDER BY s.id DESC
             """, (user_id,))
         return [dict(r) for r in cursor.fetchall()]
 
