@@ -2,6 +2,7 @@
 import os
 import unittest
 from unittest.mock import patch
+from urllib.request import Request
 
 import audit_engine
 import mailer
@@ -32,12 +33,24 @@ class AuditUrlTests(unittest.TestCase):
             audit_engine.validate_public_http_url("https://8.8.8.8:8443/")
 
     def test_redirect_to_local_address_is_rejected(self):
-        request = __import__("urllib.request").request.Request("https://8.8.8.8/")
+        request = Request("https://8.8.8.8/")
         handler = audit_engine.SafeRedirectHandler()
         with self.assertRaises(ValueError):
             handler.redirect_request(
                 request, None, 302, "Found", {}, "http://127.0.0.1/"
             )
+
+    def test_connection_uses_the_validated_ip_not_the_hostname(self):
+        connection = audit_engine.PinnedHTTPConnection("example.com", timeout=1)
+        with patch(
+            "audit_engine._resolve_public_addresses",
+            return_value=("example.com", ["93.184.216.34"]),
+        ) as resolve, patch(
+            "audit_engine.socket.create_connection", return_value=object()
+        ) as create_connection:
+            connection.connect()
+        resolve.assert_called_once_with("example.com", 80)
+        self.assertEqual(create_connection.call_args.args[0], ("93.184.216.34", 80))
 
     def test_invalid_target_returns_error_without_fetching(self):
         result = audit_engine.run_audit("http://127.0.0.1/")
