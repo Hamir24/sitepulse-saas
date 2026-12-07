@@ -1,11 +1,19 @@
 """Focused regression checks for SitePulse security and mail handling."""
 import os
+import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.request import Request
 
 import audit_engine
 import mailer
+
+_test_db_dir = tempfile.TemporaryDirectory()
+with patch.dict(os.environ, {
+    "DATABASE_PATH": os.path.join(_test_db_dir.name, "sitepulse-test.db"),
+    "ADMIN_PASSWORD": "test-only-password",
+}):
+    import server
 
 
 class AuditUrlTests(unittest.TestCase):
@@ -56,6 +64,45 @@ class AuditUrlTests(unittest.TestCase):
         result = audit_engine.run_audit("http://127.0.0.1/")
         self.assertFalse(result["success"])
         self.assertIn("privées", result["error"])
+
+
+class SendReportRouteTests(unittest.TestCase):
+    def _make_handler(self, user, body):
+        handler = object.__new__(server.SaaSHandler)
+        handler.path = "/api/send-test-email"
+        handler._read_json_body = lambda: body
+        handler._get_auth_user = lambda: (user, "test-token" if user else None)
+        handler._rate_limited = lambda *args: False
+        handler._send_json = lambda payload, status=200: (payload, status)
+        return handler
+
+    @patch("server.send_audit_email")
+    def test_report_email_requires_login(self, send_email):
+        handler = self._make_handler(None, {
+            "email": "attacker@example.com",
+            "url": "https://8.8.8.8/",
+            "audit_data": {"score": 80},
+        })
+        payload, status = handler.do_POST()
+        self.assertEqual(status, 401)
+        self.assertFalse(payload["success"])
+        send_email.assert_not_called()
+
+    @patch("server.send_audit_email", return_value=(True, "sent"))
+    def test_report_is_sent_only_to_authenticated_account(self, send_email):
+        handler = self._make_handler(
+            {"email": "owner@example.com", "name": "Owner"},
+            {
+                "email": "attacker@example.com",
+                "url": "https://8.8.8.8/",
+                "audit_data": {"score": 80},
+            },
+        )
+        payload, status = handler.do_POST()
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["success"])
+        self.assertEqual(send_email.call_args.args[0], "owner@example.com")
+        self.assertEqual(send_email.call_args.args[1], "Owner")
 
 
 class MailHandlingTests(unittest.TestCase):
