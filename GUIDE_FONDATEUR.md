@@ -2,40 +2,25 @@
 
 Bienvenue dans votre projet **SitePulse AI**.
 
-Toute l'infrastructure technique est désormais en place et fonctionne de manière autonome. Vous n'avez pas besoin d'écrire une seule ligne de code. Voici exactement comment l'utiliser et comment trouver vos premiers clients payants.
+Le dépôt contient le moteur d'audit et l'espace client. Le stockage persistant, l'envoi réel des e-mails, les paiements et la planification des audits doivent être configurés avant un lancement commercial.
 
 ---
 
 ## 🏗️ 1. Comment fonctionne votre système
 
-1. **L'automatisation nocturne (Antigravity Schedule)** :
-   * Chaque nuit à minuit UTC (`0 0 * * *`), l'agent démarre automatiquement.
-   * Il exécute `batch_audit.py`.
-2. **La tournée des sites** :
-   * Le script lit votre fichier `clients.json`.
-   * Il analyse chaque site : vitesse de chargement, erreurs SEO, images sans balises, certificat de sécurité SSL.
-3. **La production des livrables** :
-   * Les rapports individuels pour chaque client sont sauvegardés dans `reports/<nom_du_client>/`.
-   * Un **Master Digest** récapitulatif pour vous est généré dans `reports/master_digest_<date>.md`.
+1. Les sites ajoutés depuis l'espace client sont enregistrés dans SQLite.
+2. batch_audit.py audite les sites actifs de la base et les clients historiques de clients.json.
+3. Le script génère un rapport Markdown et JSON par site, enregistre le résultat en base, puis crée un Master Digest.
+
+**La planification nocturne n'est pas incluse dans le dépôt.** Configure un planificateur sur l'hébergeur ou un serveur toujours actif pour lancer batch_audit.py à l'heure voulue. Sur Render, configure un stockage persistant et DATABASE_PATH avant de t'appuyer sur SQLite en production.
 
 ---
 
-## 👥 2. Comment ajouter un nouveau client (30 secondes)
+## 👥 2. Comment ajouter un site à suivre
 
-Pour mettre un nouveau client sous surveillance, ouvrez simplement le fichier `clients.json` et ajoutez son site dans la liste :
+Connecte-toi à l'espace client, choisis **Ajouter un site à surveiller**, puis saisis son nom et son adresse. Le site sera enregistré dans SQLite et pris en compte par le prochain lancement de batch_audit.py.
 
-```json
-{
-  "id": "client_03",
-  "name": "Boulangerie Dupont",
-  "url": "https://boulangerie-dupont-paris.fr",
-  "email": "contact@dupont.fr",
-  "plan": "Pro (49€/mois)",
-  "active": true
-}
-```
-
-Dès la nuit suivante, son site sera automatiquement audité et son rapport sera généré !
+Les entrées de clients.json restent prises en charge pour les clients historiques. Évite d'y mettre de vraies adresses e-mail ou des données client dans le dépôt public.
 
 ---
 
@@ -64,7 +49,7 @@ Le rapport d'audit est créé instantanément dans le dossier `reports/`.
 > 
 > *Je vous joins le rapport complet en pièce jointe, c'est totalement offert.*
 > 
-> *Si vous souhaitez que notre robot surveille automatiquement votre site chaque nuit et vous alerte de la moindre panne ou anomalie pour 29€/mois, dites-le moi simplement par retour de mail.*
+> *Si vous souhaitez des audits réguliers et des rapports par e-mail, nous pouvons configurer la planification et l'envoi selon vos besoins.*
 > 
 > *Bien cordialement,*
 > *[Votre Prénom]*
