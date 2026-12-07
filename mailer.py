@@ -86,7 +86,7 @@ def generate_email_html(client_name, site_url, audit_data):
     for alert in alerts:
         alerts_html += f"<li style='margin-bottom:8px; color:#f87171;'>⚠️ {html_escape(str(alert), quote=True)}</li>"
     if not alerts_html:
-        alerts_html = "<li style='color:#34d399;'>✅ Aucune anomalie détectée cette nuit ! Tout fonctionne à merveille.</li>"
+        alerts_html = "<li style='color:#34d399;'>✅ Aucune anomalie détectée lors de cet audit.</li>"
 
     recs_html = ""
     recommendations = audit_data.get("recommandations", [])
@@ -104,7 +104,7 @@ def generate_email_html(client_name, site_url, audit_data):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rapport Quotidien de Surveillance</title>
+  <title>Rapport d'audit de site</title>
 </head>
 <body style="background-color:#0b0f19; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; color:#f8fafc; margin:0; padding:30px 15px;">
   <div style="max-width:600px; margin:0 auto; background-color:#141e33; border:1px solid #232f48; border-radius:16px; overflow:hidden;">
