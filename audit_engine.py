@@ -11,8 +11,72 @@ import ssl
 import urllib.request
 import urllib.parse
 import gzip
+import io
+import ipaddress
+import socket
 from html.parser import HTMLParser
 from datetime import datetime
+
+MAX_PAGE_BYTES = 2 * 1024 * 1024
+
+
+def validate_public_http_url(value):
+    """Normalize an HTTP(S) URL and reject local or non-public destinations."""
+    value = str(value or "").strip()
+    if not value:
+        raise ValueError("Saisis une adresse de site valide.")
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        if not parsed.scheme:
+            value = "https://" + value
+            parsed = urllib.parse.urlsplit(value)
+        scheme = parsed.scheme.lower()
+        if scheme not in ("http", "https"):
+            raise ValueError("Seules les adresses HTTP et HTTPS sont acceptées.")
+        if parsed.username or parsed.password:
+            raise ValueError("Les identifiants intégrés dans l'adresse sont interdits.")
+        host = parsed.hostname
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("Adresse de site invalide.") from exc
+
+    if not host:
+        raise ValueError("L'adresse doit contenir un nom de domaine.")
+    host = host.rstrip(".")
+    if host.lower() == "localhost" or host.lower().endswith((".localhost", ".local")):
+        raise ValueError("Les adresses locales ne peuvent pas être auditées.")
+
+    expected_port = 80 if scheme == "http" else 443
+    if port is not None and port != expected_port:
+        raise ValueError("Seuls les ports web standards 80 et 443 sont acceptés.")
+
+    try:
+        address = ipaddress.ip_address(host)
+        addresses = [address]
+        host_ascii = address.compressed
+    except ValueError:
+        try:
+            host_ascii = host.encode("idna").decode("ascii")
+            resolved = socket.getaddrinfo(
+                host_ascii, port or expected_port, type=socket.SOCK_STREAM
+            )
+            addresses = [ipaddress.ip_address(item[4][0].split("%", 1)[0]) for item in resolved]
+        except (UnicodeError, OSError, ValueError) as exc:
+            raise ValueError("Le domaine est invalide ou ne peut pas être résolu.") from exc
+
+    if not addresses or any(not address.is_global for address in addresses):
+        raise ValueError("Les adresses privées ou réservées ne peuvent pas être auditées.")
+
+    netloc_host = f"[{host_ascii}]" if ":" in host_ascii else host_ascii
+    netloc = netloc_host + (f":{port}" if port is not None else "")
+    return urllib.parse.urlunsplit((scheme, netloc, parsed.path or "/", parsed.query, ""))
+
+
+class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        safe_url = validate_public_http_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, safe_url)
+
 
 if sys.platform == "win32":
     try:
@@ -68,11 +132,18 @@ class PageParser(HTMLParser):
                 self.headings[self.current_heading].append(text)
 
 def run_audit(target_url):
-    if not target_url.startswith(('http://', 'https://')):
-        target_url = 'https://' + target_url
-        
-    print(f"[*] Démarrage de l'audit pour : {target_url}")
     audit_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        target_url = validate_public_http_url(target_url)
+    except ValueError as exc:
+        return {
+            "success": False,
+            "url": str(target_url or ""),
+            "error": str(exc),
+            "date": audit_date
+        }
+
+    print(f"[*] Démarrage de l'audit pour : {target_url}")
     
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 AuditSaaSBot/1.0'
@@ -84,7 +155,11 @@ def run_audit(target_url):
     context = ssl.create_default_context()
     
     try:
-        with urllib.request.urlopen(req, timeout=15, context=context) as response:
+        opener = urllib.request.build_opener(
+            SafeRedirectHandler(),
+            urllib.request.HTTPSHandler(context=context)
+        )
+        with opener.open(req, timeout=15) as response:
             final_url = response.geturl()
             response_time_ms = round((time.time() - start_time) * 1000)
             status_code = response.getcode()
@@ -94,10 +169,17 @@ def run_audit(target_url):
             if 'charset=' in content_type:
                 charset = content_type.split('charset=')[-1].split(';')[0].strip()
             
-            raw_bytes = response.read()
+            raw_bytes = response.read(MAX_PAGE_BYTES + 1)
+            if len(raw_bytes) > MAX_PAGE_BYTES:
+                raise ValueError("La page dépasse la taille maximale autorisée pour un audit.")
             if 'gzip' in content_encoding or (len(raw_bytes) > 2 and raw_bytes[:2] == b'\x1f\x8b'):
                 try:
-                    raw_bytes = gzip.decompress(raw_bytes)
+                    with gzip.GzipFile(fileobj=io.BytesIO(raw_bytes)) as stream:
+                        raw_bytes = stream.read(MAX_PAGE_BYTES + 1)
+                    if len(raw_bytes) > MAX_PAGE_BYTES:
+                        raise ValueError("La page décompressée dépasse la taille maximale autorisée.")
+                except ValueError:
+                    raise
                 except Exception:
                     pass
 
