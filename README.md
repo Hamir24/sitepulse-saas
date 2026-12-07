@@ -1,6 +1,6 @@
 # 🚀 SitePulse AI
 
-**Surveillance et audit quotidien de sites web, en SaaS.**
+**Audit technique et suivi de sites web, en SaaS.**
 SitePulse analyse un site (vitesse, SEO, SSL, sécurité), lui donne une **note sur 100**, et envoie un rapport clair au client.
 
 > 100% Python standard : **aucune dépendance à installer.**
@@ -23,7 +23,7 @@ SitePulse analyse un site (vitesse, SEO, SSL, sécurité), lui donne une **note 
   - en-têtes de sécurité HTTP
   - détection du CMS / framework
 - **Espace client** : inscription, connexion, ajout de ses propres sites (base SQLite).
-- **Audit nocturne automatique** de tous les clients (`batch_audit.py`) + un *Master Digest* pour le fondateur.
+- **Audit groupé** des sites enregistrés en base SQLite avec `batch_audit.py`; une planification externe doit être configurée pour l'exécuter chaque nuit.
 - **Rapports** en Markdown et JSON, et **export PDF** (impression du navigateur).
 - **Emails HTML** automatiques : Resend, SMTP, ou boîte d'envoi locale pour tester.
 - **Abonnements** via des liens de paiement Stripe.
@@ -37,7 +37,7 @@ SitePulse analyse un site (vitesse, SEO, SSL, sécurité), lui donne une **note 
 |---|---|
 | `server.py` | Serveur web + API |
 | `audit_engine.py` | Moteur d'audit (calcul de la note) |
-| `batch_audit.py` | Audit de tous les clients de `clients.json` |
+| `batch_audit.py` | Audit groupé des sites SQLite et des clients historiques de `clients.json` |
 | `db.py` | Base SQLite : utilisateurs, sessions, sites, audits |
 | `mailer.py` | Envoi des emails (Resend / SMTP / outbox) |
 | `index.html` | Interface (site + espace client) |
@@ -104,7 +104,7 @@ Les rapports arrivent dans `reports/<client>/` et le résumé dans `reports/mast
 | `RESEND_API_KEY` | Envoi via Resend |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Envoi via SMTP |
 
-Sans configuration, les emails sont enregistrés dans `reports/emails_outbox/` (pratique pour tester).
+Les variables d'environnement non vides (`RESEND_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`) remplacent les valeurs de `config.json`. Sans identifiants d'envoi, les courriels sont enregistrés dans `reports/emails_outbox/` (mode de test).
 
 ### Paiements Stripe (`config.json`)
 
@@ -140,8 +140,7 @@ Le nom de chaque clé suit le modèle `<formule>_payment_url`. Tant qu'un lien c
 Le projet est prêt pour **Render** (`render.yaml` et `Procfile` inclus) :
 commande de démarrage `python server.py`.
 
-Sur Render, ajoute la variable d'environnement `ADMIN_PASSWORD` dans l'onglet *Environment*.
-Le disque du plan gratuit est temporaire : la base SQLite est recréée à chaque déploiement.
+Sur Render, ajoute `ADMIN_PASSWORD` dans l'onglet *Environment*. Le plan gratuit n'offre pas de stockage persistant : la base SQLite peut être perdue au redéploiement. Pour conserver les comptes et les audits, configure un disque persistant et définis `DATABASE_PATH` vers son chemin de montage. Configure aussi un planificateur externe pour exécuter `python batch_audit.py` chaque nuit; le dépôt ne crée pas cette planification.
 
 ---
 
