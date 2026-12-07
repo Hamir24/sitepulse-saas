@@ -11,6 +11,7 @@ import ssl
 import urllib.request
 import urllib.parse
 import gzip
+import http.client
 import io
 import ipaddress
 import socket
@@ -20,11 +21,91 @@ from datetime import datetime
 MAX_PAGE_BYTES = 2 * 1024 * 1024
 
 
+def _resolve_public_addresses(host, port):
+    """Resolve a hostname once and return only validated public IP addresses."""
+    host = host.rstrip(".")
+    if not host or host.lower() == "localhost" or host.lower().endswith((".localhost", ".local")):
+        raise ValueError("Les adresses locales ne peuvent pas être auditées.")
+
+    try:
+        address = ipaddress.ip_address(host.split("%", 1)[0])
+        host_ascii = address.compressed
+        addresses = [address]
+    except ValueError:
+        try:
+            host_ascii = host.encode("idna").decode("ascii")
+            resolved = socket.getaddrinfo(
+                host_ascii, port, type=socket.SOCK_STREAM
+            )
+            addresses = [
+                ipaddress.ip_address(item[4][0].split("%", 1)[0])
+                for item in resolved
+            ]
+        except (UnicodeError, OSError, ValueError) as exc:
+            raise ValueError("Le domaine est invalide ou ne peut pas être résolu.") from exc
+
+    if not addresses or any(not address.is_global for address in addresses):
+        raise ValueError("Les adresses privées ou réservées ne peuvent pas être auditées.")
+    return host_ascii, [address.compressed for address in addresses]
+
+
+def _connect_to_public_address(host, port, timeout, source_address):
+    """Connect to a validated IP directly so DNS cannot change after validation."""
+    _, addresses = _resolve_public_addresses(host, port)
+    last_error = None
+    for address in addresses:
+        try:
+            return socket.create_connection(
+                (address, port), timeout=timeout, source_address=source_address
+            )
+        except OSError as exc:
+            last_error = exc
+    if last_error:
+        raise last_error
+    raise OSError("Aucune adresse publique joignable.")
+
+
+class PinnedHTTPConnection(http.client.HTTPConnection):
+    def connect(self):
+        self.sock = _connect_to_public_address(
+            self.host, self.port, self.timeout, self.source_address
+        )
+
+
+class PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def connect(self):
+        sock = _connect_to_public_address(
+            self.host, self.port, self.timeout, self.source_address
+        )
+        if self._tunnel_host:
+            self.sock = sock
+            self._tunnel()
+            sock = self.sock
+        context = self._context or ssl.create_default_context()
+        self.sock = context.wrap_socket(sock, server_hostname=self.host)
+
+
+class PublicHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, request):
+        return self.do_open(PinnedHTTPConnection, request)
+
+
+class PublicHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, request):
+        return self.do_open(
+            PinnedHTTPSConnection,
+            request,
+            context=self._context,
+            check_hostname=self._check_hostname
+        )
+
+
 def validate_public_http_url(value):
     """Normalize an HTTP(S) URL and reject local or non-public destinations."""
     value = str(value or "").strip()
     if not value:
         raise ValueError("Saisis une adresse de site valide.")
+
     try:
         parsed = urllib.parse.urlsplit(value)
         if not parsed.scheme:
@@ -42,31 +123,11 @@ def validate_public_http_url(value):
 
     if not host:
         raise ValueError("L'adresse doit contenir un nom de domaine.")
-    host = host.rstrip(".")
-    if host.lower() == "localhost" or host.lower().endswith((".localhost", ".local")):
-        raise ValueError("Les adresses locales ne peuvent pas être auditées.")
-
     expected_port = 80 if scheme == "http" else 443
     if port is not None and port != expected_port:
         raise ValueError("Seuls les ports web standards 80 et 443 sont acceptés.")
 
-    try:
-        address = ipaddress.ip_address(host)
-        addresses = [address]
-        host_ascii = address.compressed
-    except ValueError:
-        try:
-            host_ascii = host.encode("idna").decode("ascii")
-            resolved = socket.getaddrinfo(
-                host_ascii, port or expected_port, type=socket.SOCK_STREAM
-            )
-            addresses = [ipaddress.ip_address(item[4][0].split("%", 1)[0]) for item in resolved]
-        except (UnicodeError, OSError, ValueError) as exc:
-            raise ValueError("Le domaine est invalide ou ne peut pas être résolu.") from exc
-
-    if not addresses or any(not address.is_global for address in addresses):
-        raise ValueError("Les adresses privées ou réservées ne peuvent pas être auditées.")
-
+    host_ascii, _ = _resolve_public_addresses(host, port or expected_port)
     netloc_host = f"[{host_ascii}]" if ":" in host_ascii else host_ascii
     netloc = netloc_host + (f":{port}" if port is not None else "")
     return urllib.parse.urlunsplit((scheme, netloc, parsed.path or "/", parsed.query, ""))
@@ -78,7 +139,7 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, safe_url)
 
 
-if sys.platform == "win32":
+if sys.platform == "win32":if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
@@ -156,8 +217,10 @@ def run_audit(target_url):
     
     try:
         opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
             SafeRedirectHandler(),
-            urllib.request.HTTPSHandler(context=context)
+            PublicHTTPHandler(),
+            PublicHTTPSHandler(context=context)
         )
         with opener.open(req, timeout=15) as response:
             final_url = response.geturl()
