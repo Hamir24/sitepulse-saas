@@ -1322,7 +1322,13 @@
           stateCell.appendChild(badge);
 
           const auditCell = document.createElement('td');
-          auditCell.textContent = 'Aucun audit récent';
+          if (site.last_audit_at) {
+            const statusText = site.last_status_code ? ' • HTTP ' + site.last_status_code : '';
+            const scoreText = site.last_score === null || site.last_score === undefined ? '' : ' • ' + site.last_score + '/100';
+            auditCell.textContent = site.last_audit_at + statusText + scoreText;
+          } else {
+            auditCell.textContent = 'Aucun audit récent';
+          }
 
           const actionCell = document.createElement('td');
           const button = document.createElement('button');
