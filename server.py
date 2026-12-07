@@ -77,11 +77,17 @@ class SaaSHandler(SimpleHTTPRequestHandler):
         return None, None
 
     def _read_json_body(self):
-        length = int(self.headers.get("Content-Length", 0))
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except (TypeError, ValueError):
+            return {}
         if length <= 0:
             return {}
+        if length > 1024 * 1024:
+            return None
         try:
-            return json.loads(self.rfile.read(length).decode("utf-8"))
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+            return data if isinstance(data, dict) else {}
         except Exception:
             return {}
 
@@ -143,6 +149,8 @@ class SaaSHandler(SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         body = self._read_json_body()
+        if body is None:
+            return self._send_json({"success": False, "error": "Requête trop volumineuse."}, 413)
 
         # Inscription
         if path == "/api/register":
@@ -183,10 +191,10 @@ class SaaSHandler(SimpleHTTPRequestHandler):
         elif path == "/api/audit":
             if self._rate_limited("audit", 30, 3600):
                 return
-            url = body.get("url", "").strip()
-            if not url:
-                return self._send_json({"success": False, "error": "URL manquante"}, 400)
-            audit_result = run_audit(url)
+            url = body.get("url", "")
+            if not isinstance(url, str) or not url.strip():
+                return self._send_json({"success": False, "error": "URL manquante ou invalide."}, 400)
+            audit_result = run_audit(url.strip())
             return self._send_json(audit_result)
 
         # Ajouter un site à son compte
@@ -205,14 +213,20 @@ class SaaSHandler(SimpleHTTPRequestHandler):
 
         # Tester l'envoi d'e-mail de rapport
         elif path == "/api/send-test-email":
-            if self._rate_limited("email", 5, 3600):
+            user, _ = self._get_auth_user()
+            if not user:
+                return self._send_json({"success": False, "error": "Connexion requise pour envoyer le rapport."}, 401)
+            if self._rate_limited("email", 3, 3600):
                 return
-            dest_email = body.get("email", "").strip()
-            site_url = body.get("url", "https://example.com").strip()
+            site_url = body.get("url", "")
+            if not isinstance(site_url, str) or not site_url.strip():
+                return self._send_json({"success": False, "error": "URL invalide."}, 400)
             audit_data = body.get("audit_data")
-            if not audit_data:
-                audit_data = run_audit(site_url)
-            ok, msg = send_audit_email(dest_email, "Client Test", site_url, audit_data)
+            if not isinstance(audit_data, dict):
+                audit_data = run_audit(site_url.strip())
+            ok, msg = send_audit_email(
+                user.get("email"), user.get("name", "Client"), site_url.strip(), audit_data
+            )
             return self._send_json({"success": ok, "message": msg})
 
         else:
