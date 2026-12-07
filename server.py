@@ -203,8 +203,12 @@ class SaaSHandler(SimpleHTTPRequestHandler):
             if not user:
                 return self._send_json({"error": "Connexion requise pour sauvegarder un site"}, 401)
                 
-            site_name = body.get("name", "Mon Site").strip()
-            site_url = body.get("url", "").strip()
+            site_name = body.get("name", "Mon Site")
+            site_url = body.get("url", "")
+            if not isinstance(site_name, str) or not isinstance(site_url, str):
+                return self._send_json({"error": "Nom ou URL invalide."}, 400)
+            site_name = site_name.strip() or "Mon Site"
+            site_url = site_url.strip()
             if not site_url:
                 return self._send_json({"error": "URL requise"}, 400)
                 
