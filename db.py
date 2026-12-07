@@ -12,9 +12,15 @@ import os
 import json
 from datetime import datetime
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitepulse.db")
+DB_PATH = os.path.abspath(
+    os.environ.get(
+        "DATABASE_PATH",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitepulse.db")
+    )
+)
 
 def get_db():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -231,6 +237,21 @@ def get_user_sites(user_id, is_admin=False):
                 ORDER BY id DESC
             """, (user_id,))
         return [dict(r) for r in cursor.fetchall()]
+
+def get_all_active_sites():
+    """Return monitored sites with their account contact details for scheduled audits."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT s.id AS site_id, s.user_id, s.name, s.url, s.active,
+                   s.created_at, u.name AS owner_name, u.email, u.plan
+            FROM sites s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.active = 1
+            ORDER BY s.id
+        """)
+        return [dict(row) for row in cursor.fetchall()]
+
 
 def add_user_site(user_id, name, url):
     if not url.startswith(('http://', 'https://')):
