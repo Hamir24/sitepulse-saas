@@ -13,10 +13,8 @@ import json
 from datetime import datetime
 
 DB_PATH = os.path.abspath(
-    os.environ.get(
-        "DATABASE_PATH",
+    os.environ.get("DATABASE_PATH") or
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitepulse.db")
-    )
 )
 
 def get_db():
