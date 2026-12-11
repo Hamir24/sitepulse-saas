@@ -12,6 +12,7 @@ SitePulse analyse un site (vitesse, SEO, SSL, sécurité), lui donne une **note 
 ## ✨ Fonctionnalités
 
 - **Audit d'un site en un clic** avec une note sur 100 et des recommandations.
+- **Conseiller IA à la demande** : explique les résultats et propose jusqu'à trois actions prioritaires si les identifiants IA sont configurés.
 - **Ce qui est vérifié :**
   - temps de réponse
   - HTTPS / certificat SSL
@@ -23,6 +24,7 @@ SitePulse analyse un site (vitesse, SEO, SSL, sécurité), lui donne une **note 
   - en-têtes de sécurité HTTP
   - détection du CMS / framework
 - **Espace client** : inscription, connexion, ajout de ses propres sites (base SQLite).
+- **Historique des audits** : les tests lancés depuis un site enregistré sont sauvegardés et consultables dans le tableau de bord.
 - **Audit groupé** des sites enregistrés en base SQLite avec `batch_audit.py`; une planification externe doit être configurée pour l'exécuter chaque nuit.
 - **Rapports** en Markdown et JSON, et **export PDF** (impression du navigateur).
 - **Emails HTML** automatiques : Resend, SMTP, ou boîte d'envoi locale pour tester.
@@ -38,6 +40,7 @@ SitePulse analyse un site (vitesse, SEO, SSL, sécurité), lui donne une **note 
 | `server.py` | Serveur web + API |
 | `audit_engine.py` | Moteur d'audit (calcul de la note) |
 | `batch_audit.py` | Audit groupé des sites SQLite et des clients historiques de `clients.json` |
+| `ai_insights.py` | Explication optionnelle des mesures par l'API OpenAI |
 | `db.py` | Base SQLite : utilisateurs, sessions, sites, audits |
 | `mailer.py` | Envoi des emails (Resend / SMTP / outbox) |
 | `index.html` | Interface (site + espace client) |
@@ -103,8 +106,12 @@ Les rapports arrivent dans `reports/<client>/` et le résumé dans `reports/mast
 | `PORT` | Port du serveur (8080 par défaut) |
 | `RESEND_API_KEY` | Envoi via Resend |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Envoi via SMTP |
+| `OPENAI_API_KEY` | Active le conseiller IA (clé conservée côté serveur) |
+| `OPENAI_MODEL` | Modèle Responses API à utiliser (`gpt-6-luna` par défaut) |
 
 Les variables d'environnement non vides (`RESEND_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`) remplacent les valeurs de `config.json`. Sans identifiants d'envoi, les courriels sont enregistrés dans `reports/emails_outbox/` (mode de test).
+
+Le conseiller IA n'est appelé qu'après clic d'un utilisateur connecté. Il reçoit des mesures numériques et des codes de contrôle; le HTML, les textes de la page, l'URL complète et les données du compte restent hors de sa requête. Les appels utilisent `store: false` et sont limités à 5 analyses par compte, 20 par adresse IP et 100 pour le service par heure. Les appels sont facturés par le compte API OpenAI associé à la clé. L'application n'active pas cette fonction tant que `OPENAI_API_KEY` n'est pas renseignée.
 
 ### Paiements Stripe (`config.json`)
 
@@ -132,6 +139,9 @@ Le nom de chaque clé suit le modèle `<formule>_payment_url`. Tant qu'un lien c
 - Seuls `index.html`, `manifest.json` et `success.html` sont servis publiquement.
 - L'API des sites est réservée aux utilisateurs connectés.
 - Limite de tentatives par adresse IP (connexion, inscription, audit, envoi d'email).
+- Historique filtré par propriétaire; un compte ne peut pas consulter les audits des sites d'un autre.
+- En-têtes HTTP de base contre l'intégration en iframe, le sniffing de type MIME et l'envoi inutile du référent.
+- Traitement HTTP concurrent pour qu'un audit lent ne bloque pas toutes les autres requêtes.
 
 ---
 
@@ -140,7 +150,15 @@ Le nom de chaque clé suit le modèle `<formule>_payment_url`. Tant qu'un lien c
 Le projet est prêt pour **Render** (`render.yaml` et `Procfile` inclus) :
 commande de démarrage `python server.py`.
 
-Sur Render, ajoute `ADMIN_PASSWORD` dans l'onglet *Environment*. Le plan gratuit n'offre pas de stockage persistant : la base SQLite peut être perdue au redéploiement. Pour conserver les comptes et les audits, configure un disque persistant et définis `DATABASE_PATH` vers son chemin de montage. Configure aussi un planificateur externe pour exécuter `python batch_audit.py` chaque nuit; le dépôt ne crée pas cette planification.
+Sur Render, ajoute `ADMIN_PASSWORD` dans l'onglet *Environment*. Pour activer l'analyse IA, ajoute aussi `OPENAI_API_KEY`; `OPENAI_MODEL` est facultatif. Le modèle configuré par défaut dans `render.yaml` peut être remplacé par une variable d'environnement. `TRUSTED_PROXY_COUNT` est configuré pour le chemin Cloudflare et Render afin de dériver l'adresse IP cliente sans faire confiance au préfixe fourni par l'appelant. Le plan gratuit n'offre pas de stockage persistant : la base SQLite peut être perdue au redéploiement. Pour conserver les comptes et les audits, configure un disque persistant et définis `DATABASE_PATH` vers son chemin de montage. Configure aussi un planificateur externe pour exécuter `python batch_audit.py` chaque nuit; le dépôt ne crée pas cette planification.
+
+### Vérifications automatisées
+
+GitHub Actions compile les fichiers Python et exécute les tests de régression à chaque push et pull request :
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ---
 
@@ -157,3 +175,4 @@ Sur Render, ajoute `ADMIN_PASSWORD` dans l'onglet *Environment*. Le plan gratuit
 **Ibrahima Diallo**
 Étudiant BTS Réseau Informatique et Télécommunication (RIT), Côte d'Ivoire
 GitHub : [@Hamir24](https://github.com/Hamir24)
+

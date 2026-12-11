@@ -435,6 +435,7 @@ def run_audit(target_url):
             "images_missing_alt": missing_alt,
             "internal_links_count": len(parser.links),
             "cms_detected": cms_detected,
+            "open_graph_complete": bool(og_title and og_image),
             "security_headers": sec_headers
         },
         "points_forts": points_forts,

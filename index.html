@@ -477,6 +477,34 @@
       margin-top: 16px;
     }
 
+    .history-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      overflow-x: auto;
+      min-height: 150px;
+      padding: 12px 2px 4px;
+    }
+
+    .history-point {
+      flex: 0 0 42px;
+      display: flex;
+      min-height: 132px;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .history-bar {
+      width: 25px;
+      min-height: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #818cf8, #4f46e5);
+    }
+
     th {
       color: var(--text-muted);
       font-size: 0.75rem;
@@ -897,6 +925,14 @@
             </tbody>
           </table>
         </div>
+        <div id="history-panel" class="detail-box" style="display:none; margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <h3 id="history-title" style="color:#818cf8; margin:0;">Historique des audits</h3>
+            <button class="btn btn-secondary" onclick="closeSiteHistory()" style="padding:6px 12px;">Fermer</button>
+          </div>
+          <p id="history-summary" style="color:var(--text-muted); margin:10px 0 0;"></p>
+          <div id="history-chart" class="history-bars" role="img" aria-label="Évolution des scores d'audit"></div>
+        </div>
       </div>
     </section>
 
@@ -991,6 +1027,17 @@
           <ul id="res-recs-list"></ul>
         </div>
 
+        <div id="ai-insights-panel" class="detail-box" style="display:none; margin-bottom:24px;">
+          <h3 style="color:#c4b5fd;">✨ Conseiller IA</h3>
+          <p style="color:var(--text-muted); margin:0 0 14px;">L'IA reformule les mesures de l'audit en actions priorisées. Elle reçoit des chiffres et des codes de contrôle, pas le contenu de la page.</p>
+          <button id="ai-insights-button" class="btn btn-primary" onclick="analyzeCurrentAudit()">Générer des conseils IA</button>
+          <p id="ai-insights-status" role="status" aria-live="polite" style="color:var(--text-muted);"></p>
+          <div id="ai-insights-result" style="display:none;">
+            <p id="ai-insights-summary" style="color:#e2e8f0; line-height:1.6;"></p>
+            <ol id="ai-insights-actions" style="padding-left:22px;"></ol>
+          </div>
+        </div>
+
         <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
           <button onclick="saveCurrentAuditedSite()" class="btn btn-success" style="font-size: 0.95rem; padding: 14px 24px;">
             🛡️ Enregistrer ce site dans mon suivi
@@ -1009,26 +1056,26 @@
     <section id="fonctionnalites">
       <div class="section-header">
         <h2>Une Veille Complète Pour Protéger Votre Chiffre d'Affaires</h2>
-        <p>Notre agent IA effectue les vérifications techniques qu'une équipe de développeurs ferait chaque matin.</p>
+        <p>Le moteur mesure des critères techniques. Un conseiller IA peut ensuite transformer les résultats en étapes concrètes lorsqu'il est configuré.</p>
       </div>
 
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon-box">⏱️</div>
           <h3>Vitesse & Temps de Réponse</h3>
-          <p>Mesure à la milliseconde près du temps de chargement. Alerte immédiate si le serveur ralentit ou subit une surcharge.</p>
+          <p>Mesure du temps de réponse au moment de l'audit. Les alertes continues nécessitent un planificateur configuré.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon-box">🔒</div>
           <h3>Surveillance SSL & HTTPS</h3>
-          <p>Contrôle continu de la validité de votre certificat de sécurité. Évitez l'avertissement dissuasif "Site non sécurisé".</p>
+          <p>Vérification de la connexion HTTPS et de quelques en-têtes de sécurité pendant l'audit.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon-box">📈</div>
           <h3>Audit Balises SEO & Titres</h3>
-          <p>Vérification de la balise Title, de la méta-description et des balises H1 pour garantir un positionnement maximal sur Google.</p>
+          <p>Vérification de la présence et de la longueur du titre, de la méta-description et de la structure H1.</p>
         </div>
 
         <div class="feature-card">
@@ -1067,14 +1114,14 @@
 
         <div class="step-card">
           <div class="step-badge">2</div>
-          <h3>L'IA Inspecte chaque Nuit</h3>
-          <p>À minuit pile, notre robot autonome teste l'accessibilité, les performances et les anomalies techniques.</p>
+          <h3>Analysez les résultats</h3>
+          <p>Consultez les critères mesurés et demandez une explication IA si elle est activée sur le serveur.</p>
         </div>
 
         <div class="step-card">
           <div class="step-badge">3</div>
           <h3>Recevez vos Rapports & Alertes</h3>
-          <p>Consultez votre tableau de bord en direct ou recevez votre rapport récapitulatif avec les actions concrètes à mener.</p>
+          <p>Consultez votre historique dans le tableau de bord. Les audits automatiques et leurs horaires dépendent d'un planificateur externe.</p>
         </div>
       </div>
     </section>
@@ -1126,7 +1173,7 @@
           <div class="price-amount">149€ <span>/mois</span></div>
           <ul class="features-list">
             <li>Jusqu'à 15 sites clients sous veille</li>
-            <li>Audit quotidien pour tous les sites</li>
+            <li>Audit quotidien avec un planificateur configuré</li>
             <li>Master Digest global pour l'équipe</li>
             <li>Rapports en marque blanche personnalisables</li>
             <li>Accès API & export JSON</li>
@@ -1193,7 +1240,11 @@
     let currentUserData = null;
     let token = localStorage.getItem('sitepulse_token');
     let currentAuditResult = null;
+    let currentAuditSiteId = null;
+    let currentAuditSiteUrl = null;
     let stripeSettings = {};
+    let aiAvailable = false;
+    let aiAnalysisDone = false;
 
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, function (char) {
@@ -1209,6 +1260,7 @@
         if (cfgRes.ok) {
           const cfg = await cfgRes.json();
           stripeSettings = cfg.stripe || {};
+          aiAvailable = Boolean(cfg.ai_available);
         }
       } catch (e) {
         console.error("Config Stripe indisponible :", e);
@@ -1336,8 +1388,17 @@
           button.style.padding = '6px 12px';
           button.style.fontSize = '0.8rem';
           button.textContent = 'Tester';
-          button.addEventListener('click', function () { quickAudit(siteUrl); });
+          button.addEventListener('click', function () { quickAudit(siteUrl, site.id); });
           actionCell.appendChild(button);
+
+          const historyButton = document.createElement('button');
+          historyButton.className = 'btn btn-secondary';
+          historyButton.style.padding = '6px 12px';
+          historyButton.style.fontSize = '0.8rem';
+          historyButton.style.marginLeft = '6px';
+          historyButton.textContent = 'Historique';
+          historyButton.addEventListener('click', function () { loadSiteHistory(site.id, site.name); });
+          actionCell.appendChild(historyButton);
 
           tr.append(nameCell, urlCell, stateCell, auditCell, actionCell);
           tbody.appendChild(tr);
@@ -1450,8 +1511,10 @@
       }
     }
 
-    async function quickAudit(url) {
+    async function quickAudit(url, siteId) {
       document.getElementById('audit-input').value = url;
+      currentAuditSiteId = siteId || null;
+      currentAuditSiteUrl = siteId ? url : null;
       document.getElementById('audit-submit-btn').click();
     }
 
@@ -1460,6 +1523,8 @@
       const input = document.getElementById('audit-input');
       const btn = document.getElementById('audit-submit-btn');
       const targetUrl = input.value.trim();
+      const savedSiteId = currentAuditSiteId && targetUrl === currentAuditSiteUrl
+        ? currentAuditSiteId : null;
 
       btn.disabled = true;
       btn.innerHTML = '<span>⏳ Analyse en direct...</span>';
@@ -1467,12 +1532,16 @@
       try {
         const res = await fetch('/api/audit', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: targetUrl })
+          headers: savedSiteId ? {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          } : { 'Content-Type': 'application/json' },
+          body: JSON.stringify(savedSiteId ? { url: targetUrl, site_id: savedSiteId } : { url: targetUrl })
         });
         const data = await res.json();
         currentAuditResult = data;
         displayAudit(data);
+        if (savedSiteId && data.success) fetchMonitoredSites();
       } catch (err) {
         alert("Erreur lors de l'audit : " + err);
       } finally {
@@ -1493,8 +1562,18 @@
         document.getElementById('res-strengths-list').replaceChildren();
         document.getElementById('res-alerts-list').replaceChildren();
         document.getElementById('res-recs-list').replaceChildren();
+        document.getElementById('ai-insights-panel').style.display = 'none';
         return;
       }
+
+      const aiPanel = document.getElementById('ai-insights-panel');
+      aiPanel.style.display = aiAvailable ? 'block' : 'none';
+      aiAnalysisDone = false;
+      document.getElementById('ai-insights-button').disabled = false;
+      document.getElementById('ai-insights-button').textContent = 'Générer des conseils IA';
+      document.getElementById('ai-insights-status').textContent = '';
+      document.getElementById('ai-insights-result').style.display = 'none';
+      document.getElementById('ai-insights-actions').replaceChildren();
 
       const cms = escapeHtml((data.metrics && data.metrics.cms_detected) || 'Non détecté');
       const hasHsts = Boolean(data.metrics && data.metrics.security_headers && data.metrics.security_headers.hsts);
@@ -1525,6 +1604,107 @@
           return '<li><strong>' + (i + 1) + '.</strong> ' + escapeHtml(recommendation) + '</li>';
         }).join('') ||
         '<li>Aucune recommandation spécifique.</li>';
+    }
+
+    async function analyzeCurrentAudit() {
+      if (!currentAuditResult || !currentAuditResult.success) return;
+      if (aiAnalysisDone) return;
+      if (!token || !currentUserData) {
+        document.getElementById('ai-insights-status').textContent = 'Connectez-vous pour demander une analyse IA.';
+        openAuth('login');
+        return;
+      }
+      const button = document.getElementById('ai-insights-button');
+      const status = document.getElementById('ai-insights-status');
+      button.disabled = true;
+      status.textContent = 'Analyse des mesures…';
+      try {
+        const res = await fetch('/api/ai-insights', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ audit_data: currentAuditResult })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Analyse IA indisponible.');
+        const analysis = data.analysis || {};
+        document.getElementById('ai-insights-summary').textContent = analysis.summary || '';
+        const actions = document.getElementById('ai-insights-actions');
+        actions.replaceChildren();
+        (analysis.actions || []).forEach(function (action) {
+          const item = document.createElement('li');
+          item.style.marginBottom = '14px';
+          const title = document.createElement('strong');
+          title.textContent = (action.priority || 'Moyenne') + ' — ' + (action.title || 'Action recommandée');
+          const reason = document.createElement('p');
+          reason.textContent = action.reason || '';
+          reason.style.margin = '4px 0';
+          item.append(title, reason);
+          if (Array.isArray(action.steps) && action.steps.length) {
+            const steps = document.createElement('ul');
+            action.steps.forEach(function (step) {
+              const stepItem = document.createElement('li');
+              stepItem.textContent = step;
+              steps.appendChild(stepItem);
+            });
+            item.appendChild(steps);
+          }
+          actions.appendChild(item);
+        });
+        document.getElementById('ai-insights-result').style.display = 'block';
+        status.textContent = 'Conseils générés à partir des mesures de cet audit.';
+        aiAnalysisDone = true;
+        button.textContent = 'Conseils générés';
+      } catch (err) {
+        status.textContent = err.message || 'Analyse IA indisponible.';
+      } finally {
+        button.disabled = aiAnalysisDone;
+      }
+    }
+
+    async function loadSiteHistory(siteId, siteName) {
+      const panel = document.getElementById('history-panel');
+      const title = document.getElementById('history-title');
+      const summary = document.getElementById('history-summary');
+      const chart = document.getElementById('history-chart');
+      panel.style.display = 'block';
+      title.textContent = 'Historique — ' + (siteName || 'Site');
+      summary.textContent = 'Chargement…';
+      chart.replaceChildren();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      try {
+        const res = await fetch('/api/my-sites/' + encodeURIComponent(siteId) + '/history', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Historique indisponible.');
+        const points = (data.history || []).slice().reverse();
+        if (!points.length) {
+          summary.textContent = 'Aucun audit enregistré. Lancez « Tester » pour créer le premier point.';
+          return;
+        }
+        summary.textContent = points.length + ' audit(s) récent(s). Survolez une barre pour voir la date et la note.';
+        points.forEach(function (point) {
+          const score = Math.max(0, Math.min(100, Number(point.score) || 0));
+          const column = document.createElement('div');
+          column.className = 'history-point';
+          column.title = (point.date || '') + ' — ' + score + '/100';
+          const value = document.createElement('strong');
+          value.textContent = score;
+          const bar = document.createElement('div');
+          bar.className = 'history-bar';
+          bar.style.height = Math.max(4, score * 1.05) + 'px';
+          const date = document.createElement('span');
+          date.textContent = (point.date || '').slice(5, 10);
+          column.append(value, bar, date);
+          chart.appendChild(column);
+        });
+      } catch (err) {
+        summary.textContent = err.message || 'Historique indisponible.';
+      }
+    }
+
+    function closeSiteHistory() {
+      document.getElementById('history-panel').style.display = 'none';
     }
 
     // Gestion des abonnements Stripe
@@ -1610,3 +1790,4 @@
 
 </body>
 </html>
+

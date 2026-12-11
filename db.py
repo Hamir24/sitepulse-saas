@@ -258,6 +258,48 @@ def get_all_active_sites():
         return [dict(row) for row in cursor.fetchall()]
 
 
+def get_user_site(site_id, user_id, is_admin=False):
+    """Return a saved site only when its owner (or an admin) may access it."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        if is_admin:
+            cursor.execute("SELECT id, user_id, name, url FROM sites WHERE id = ?", (site_id,))
+        else:
+            cursor.execute(
+                "SELECT id, user_id, name, url FROM sites WHERE id = ? AND user_id = ?",
+                (site_id, user_id),
+            )
+        row = cursor.fetchone()
+        return dict(row) if row else None
+
+
+def get_site_audit_history(site_id, user_id, is_admin=False, limit=30):
+    """Return recent audit points, or None when the user cannot access the site."""
+    try:
+        limit = max(1, min(int(limit), 50))
+    except (TypeError, ValueError):
+        limit = 30
+    with get_db() as conn:
+        cursor = conn.cursor()
+        if is_admin:
+            cursor.execute("SELECT id FROM sites WHERE id = ?", (site_id,))
+        else:
+            cursor.execute("SELECT id FROM sites WHERE id = ? AND user_id = ?", (site_id, user_id))
+        if not cursor.fetchone():
+            return None
+        cursor.execute(
+            """
+            SELECT a.date, a.score, a.status_code, a.response_time_ms
+            FROM audits a
+            WHERE a.site_id = ?
+            ORDER BY a.date DESC, a.id DESC
+            LIMIT ?
+            """,
+            (site_id, limit),
+        )
+        return [dict(row) for row in cursor.fetchall()]
+
+
 def add_user_site(user_id, name, url):
     if not url.startswith(('http://', 'https://')):
         url = 'https://' + url
@@ -290,3 +332,4 @@ def save_audit_result(site_id, audit_data):
 
 # Initialisation automatique au chargement
 init_db()
+
