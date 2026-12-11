@@ -293,6 +293,17 @@ class NewRouteTests(unittest.TestCase):
         self.assertTrue(payload["success"])
         self.assertEqual(payload["analysis"]["summary"], "Résumé")
 
+    def test_client_ip_skips_untrusted_forwarded_prefix(self):
+        handler = object.__new__(server.SaaSHandler)
+        handler.headers = {
+            "X-Forwarded-For": "198.51.100.99, 203.0.113.41, 192.0.2.22, 192.0.2.23"
+        }
+        handler.client_address = ("127.0.0.1", 12345)
+        with patch.object(server, "TRUSTED_PROXY_COUNT", 2):
+            self.assertEqual(handler._client_ip(), "203.0.113.41")
+        with patch.object(server, "TRUSTED_PROXY_COUNT", 0):
+            self.assertEqual(handler._client_ip(), "127.0.0.1")
+
     @patch("server.run_audit", return_value={"success": True, "score": 90})
     @patch("server.db.save_audit_result")
     @patch("server.db.get_user_site", return_value={"url": "https://saved.example.test/"})
