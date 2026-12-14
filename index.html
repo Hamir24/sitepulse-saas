@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b12">
+  <meta name="theme-color" content="#f5f2e9">
   <link rel="manifest" href="/manifest.json">
-    <title>SitePulse AI — Audit SEO et technique de sites web</title>
+    <title>Épure Web — Audit SEO et technique de sites web</title>
   <meta name="description" content="Auditez la vitesse, le SEO et la sécurité de votre site. Recevez un rapport lisible avec des pistes d'amélioration priorisées.">
-  <meta property="og:title" content="SitePulse AI — Comprenez la santé de votre site">
+  <meta property="og:title" content="Épure Web — Comprenez la santé de votre site">
   <meta property="og:description" content="Un audit technique clair de la performance, du SEO et de la sécurité de votre site.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
@@ -1087,6 +1087,231 @@
       *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
       .preview-window { transform:none !important; }
     }
+
+    /* Épure Web: warm editorial canvas, forest-green surfaces and restrained brass accents */
+    :root {
+      color-scheme: light;
+      --bg: #f5f2e9;
+      --bg-surface: #fffdf8;
+      --bg-card: #14211d;
+      --bg-card-hover: #1c2d27;
+      --border: rgba(29, 53, 44, .14);
+      --border-focus: rgba(58, 111, 94, .52);
+      --primary: #376d5f;
+      --primary-hover: #285749;
+      --primary-glow: rgba(55, 109, 95, .2);
+      --accent: #c39a65;
+      --success: #16866a;
+      --warning: #c68a35;
+      --danger: #cc5b52;
+      --text: #1d2a25;
+      --text-muted: #5a6962;
+      --text-dim: #7d8982;
+    }
+    body {
+      background-color: #f5f2e9;
+      background-image:
+        radial-gradient(ellipse at 78% 4%, rgba(195,154,101,.14), transparent 34%),
+        radial-gradient(ellipse at 12% 31%, rgba(55,109,95,.085), transparent 36%),
+        linear-gradient(180deg,#f8f6ef 0%,#f2f0e8 54%,#f7f4ed 100%);
+      background-attachment: fixed;
+    }
+    body::before {
+      opacity: .32;
+      background-image: linear-gradient(rgba(45,76,65,.055) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(45,76,65,.055) 1px,transparent 1px);
+      mask-image: linear-gradient(to bottom,black,transparent 74%);
+    }
+    header {
+      background: rgba(248,246,239,.82);
+      border-bottom-color: rgba(30,52,43,.11);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+    }
+    .brand { color: #1d2a25; }
+    .brand-title { letter-spacing: -.045em; }
+    .brand-tag {
+      background: rgba(55,109,95,.08);
+      color: #376d5f;
+      border-color: rgba(55,109,95,.2);
+    }
+    .brand-icon {
+      border: 1px solid rgba(255,255,255,.48);
+      background: linear-gradient(145deg,#376d5f 0%,#245446 58%,#bf9763 130%);
+      box-shadow: 0 8px 23px rgba(46,96,81,.2),inset 0 1px rgba(255,255,255,.3);
+    }
+    .nav-links a:hover { color: #1d2a25; }
+    header .btn-secondary {
+      color: #26352e;
+      background: rgba(255,253,248,.58);
+      border-color: rgba(35,58,47,.17);
+    }
+    header .btn-secondary:hover {
+      background: #fffdf8;
+      border-color: rgba(55,109,95,.32);
+    }
+    .hero-badge {
+      color: #376455;
+      background: rgba(55,109,95,.075);
+      border-color: rgba(55,109,95,.18);
+      box-shadow: 0 7px 24px rgba(47,92,78,.07),inset 0 1px rgba(255,255,255,.72);
+    }
+    .hero-badge-pulse { background: #4c9b7c; }
+    .hero-kicker { color: #738077; }
+    .hero-kicker span:first-child { color: #376d5f; }
+    .hero-kicker i { background: linear-gradient(90deg,rgba(55,109,95,.62),transparent); }
+    .text-gradient {
+      background: linear-gradient(108deg,#1d3029 4%,#3f6657 58%,#97764b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .text-highlight {
+      background: linear-gradient(105deg,#397665 10%,#8a9b78 56%,#b48a56 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .hero p { color: #586760; }
+    .hero-assurance { color: #637269; }
+    .assurance-check {
+      border-color: rgba(55,109,95,.27);
+      background: rgba(55,109,95,.08);
+      color: #376d5f;
+    }
+    .hero-assurance i { background: #b6bcb1; }
+    .search-container {
+      border-color: rgba(39,67,55,.13);
+      background: rgba(255,253,248,.87);
+      box-shadow: 0 22px 54px rgba(52,62,48,.11),inset 0 1px rgba(255,255,255,.9);
+    }
+    .search-container:focus-within {
+      border-color: rgba(55,109,95,.48);
+      box-shadow: 0 22px 54px rgba(52,62,48,.13),0 0 0 4px rgba(55,109,95,.08);
+    }
+    .search-icon { color: #487a6b; }
+    .search-input { color: #1d2a25; }
+    .search-input::placeholder { color: #89948c; }
+    .search-btn {
+      background: linear-gradient(125deg,#376d5f 0%,#285749 62%,#98764b 130%);
+      box-shadow: 0 9px 24px rgba(45,91,75,.2),inset 0 1px rgba(255,255,255,.24);
+    }
+    .search-btn:hover { box-shadow: 0 14px 30px rgba(45,91,75,.25),inset 0 1px rgba(255,255,255,.25); }
+    .hero-visual::before {
+      background: radial-gradient(circle,rgba(195,154,101,.18),rgba(55,109,95,.13) 40%,transparent 70%);
+    }
+    .visual-grid {
+      border-color: rgba(47,83,69,.11);
+      background-image: linear-gradient(rgba(47,83,69,.075) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(47,83,69,.075) 1px,transparent 1px);
+    }
+    .visual-orbit { border-color: rgba(55,109,95,.17); }
+    .orbit-two { border-color: rgba(177,139,88,.19); }
+    .preview-window {
+      border-color: rgba(211,220,203,.22);
+      background: linear-gradient(145deg,rgba(28,43,37,.99),rgba(12,21,18,.99) 62%);
+      box-shadow: 0 48px 95px rgba(33,48,39,.28),0 12px 34px rgba(66,104,81,.14),inset 0 1px rgba(255,255,255,.12);
+    }
+    .hero-visual:hover .preview-window {
+      border-color: rgba(167,194,166,.43);
+      box-shadow: 0 52px 110px rgba(33,48,39,.32),0 14px 42px rgba(66,104,81,.2),inset 0 1px rgba(255,255,255,.15);
+    }
+    .preview-summary {
+      border-color: rgba(211,220,203,.11);
+      background: linear-gradient(112deg,rgba(80,139,113,.16),rgba(195,154,101,.075));
+    }
+    .counter-arc { stroke: #a8c8a8; filter: drop-shadow(0 0 5px rgba(168,200,168,.46)); }
+    .counter-ring>span span { color: #c8a576; }
+    .preview-signal>i>b { background: linear-gradient(90deg,#9ab899,#d2ae75); }
+    .preview-demo-tag {
+      border-color: rgba(195,154,101,.2);
+      background: rgba(195,154,101,.11);
+      color: #dfc18f;
+    }
+    .floating-chip {
+      border-color: rgba(204,216,198,.17);
+      box-shadow: 0 18px 45px rgba(24,38,30,.24),inset 0 1px rgba(255,255,255,.1);
+    }
+    .chip-spark {
+      border-color: rgba(195,154,101,.2);
+      background: rgba(195,154,101,.11);
+      color: #d6b57f;
+    }
+    .stats-strip {
+      border-top-color: rgba(43,71,57,.14);
+      border-bottom-color: rgba(43,71,57,.14);
+    }
+    .hero .stat-pill { border-right-color: rgba(43,71,57,.14); }
+    .hero .stat-number { color: #273b32; }
+    .hero .stat-desc { color: #78867d; }
+    .hero .stat-pill:nth-child(-n+2) { border-bottom-color: rgba(43,71,57,.14); }
+    .feature-card,.step-card,.price-card {
+      --text: #f2f3eb;
+      --text-muted: #b4c0b5;
+      --text-dim: #8d9b91;
+      border-color: rgba(194,211,192,.13);
+      background: linear-gradient(145deg,rgba(27,43,36,.97),rgba(15,25,21,.985));
+      box-shadow: 0 14px 34px rgba(56,62,47,.08),inset 0 1px rgba(255,255,255,.045);
+    }
+    .feature-card:hover {
+      border-color: rgba(168,194,160,.3);
+      box-shadow: 0 22px 48px rgba(43,65,51,.18),inset 0 1px rgba(255,255,255,.08);
+    }
+    .feature-card::before {
+      background: radial-gradient(ellipse at 0% 0%,rgba(139,178,135,.16),transparent 58%);
+    }
+    .step-card:hover,.price-card:hover {
+      border-color: rgba(177,146,98,.34);
+      box-shadow: 0 23px 50px rgba(43,65,51,.17);
+    }
+    .price-card.featured {
+      border-color: rgba(195,154,101,.62);
+      background: radial-gradient(ellipse at 50% 0%,rgba(195,154,101,.13),transparent 55%),
+        linear-gradient(180deg,rgba(29,46,38,.99),rgba(13,23,19,.99));
+      box-shadow: 0 24px 60px rgba(44,64,45,.18);
+    }
+    .price-card.featured:hover { box-shadow: 0 28px 65px rgba(44,64,45,.23); }
+    .price-card.featured .popular-tag {
+      border-color: rgba(229,212,174,.34);
+      box-shadow: 0 8px 22px rgba(117,91,54,.2);
+    }
+    .feature-icon-box {
+      border-color: rgba(159,194,160,.21);
+      background: linear-gradient(140deg,rgba(115,163,128,.17),rgba(195,154,101,.09));
+      box-shadow: inset 0 1px rgba(255,255,255,.08);
+    }
+    .step-badge {
+      border-color: rgba(238,223,191,.22);
+      background: linear-gradient(135deg,#527f68,#ae8b59);
+      box-shadow: 0 8px 20px rgba(57,92,68,.18),inset 0 1px rgba(255,255,255,.2);
+    }
+    .result-card,#dashboard-section,.modal-box,#result-section .detail-box,
+    #dashboard-section .detail-box {
+      --text: #f2f3eb;
+      --text-muted: #b4c0b5;
+      --text-dim: #8d9b91;
+    }
+    .result-card {
+      border-color: rgba(142,180,144,.26);
+      box-shadow: 0 25px 60px rgba(36,53,41,.2),0 0 30px rgba(70,119,86,.09);
+    }
+    #dashboard-section {
+      border-color: rgba(142,180,144,.3);
+      background: linear-gradient(180deg,rgba(29,44,37,.98),rgba(15,25,21,.98));
+      box-shadow: 0 20px 50px rgba(36,53,41,.18);
+    }
+    .modal-box {
+      border-color: rgba(199,215,192,.17);
+      background: rgba(20,33,29,.97);
+      backdrop-filter: blur(24px);
+    }
+    footer {
+      --text: #f1f2ea;
+      --text-muted: #b4c0b5;
+      --text-dim: #8d9b91;
+      color: var(--text);
+      border-top-color: rgba(213,222,206,.13);
+      background: linear-gradient(155deg,#1b2d26,#101b17 72%);
+    }
+    .footer-copy { color: var(--text-dim); }
   </style>
 </head>
 <body>
@@ -1097,8 +1322,8 @@
       <a href="/" class="brand">
         <div class="brand-icon">⚡</div>
         <div>
-          <span class="brand-title">SitePulse<span style="color: var(--primary);">.AI</span></span>
-          <span class="brand-tag">SaaS Pro</span>
+          <span class="brand-title">Épure <span style="color: var(--primary);">Web</span></span>
+          <span class="brand-tag">Audit web</span>
         </div>
       </a>
 
@@ -1167,7 +1392,7 @@
     <section class="hero" id="audit-live">
       <div class="hero-copy">
         <div class="hero-badge"><span class="hero-badge-pulse"></span><span>Audit technique à la demande</span></div>
-        <div class="hero-kicker"><span>SitePulse AI</span><i></i><span>Clair. Mesurable. Actionnable.</span></div>
+        <div class="hero-kicker"><span>Épure Web</span><i></i><span>Clair. Mesurable. Actionnable.</span></div>
         <h1>
           <span class="text-gradient">Voyez ce qui freine votre site.</span><br>
           <span class="text-highlight">Décidez quoi améliorer.</span>
@@ -1194,7 +1419,7 @@
         </div>
       </div>
 
-      <div class="hero-visual" data-tilt role="img" aria-label="Aperçu illustratif de l'interface SitePulse AI et de ses contrôles de vitesse, SEO et sécurité.">
+      <div class="hero-visual" data-tilt role="img" aria-label="Aperçu illustratif de l'interface Épure Web et de ses contrôles de vitesse, SEO et sécurité.">
         <div class="visual-grid" aria-hidden="true"></div>
         <div class="visual-orbit orbit-one" aria-hidden="true"></div>
         <div class="visual-orbit orbit-two" aria-hidden="true"></div>
@@ -1202,7 +1427,7 @@
         <div class="preview-window">
           <div class="preview-chrome">
             <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="chrome-address"><b aria-hidden="true">⌑</b> SitePulse / rapport</span>
+            <span class="chrome-address"><b aria-hidden="true">⌑</b> Épure / analyse</span>
             <span class="preview-demo-tag">ILLUSTRATION</span>
           </div>
 
@@ -1480,11 +1705,11 @@
     <div class="container footer-content">
       <div style="display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 1.2rem;">⚡</span>
-        <strong style="color: #fff;">SitePulse AI</strong>
+        <strong style="color: #fff;">Épure Web</strong>
         <span style="color: var(--text-dim); font-size: 0.85rem;">— La vigie intelligente de vos sites web.</span>
       </div>
       <div class="footer-copy">
-        © 2026 SitePulse AI. Tous droits réservés. Hébergé sur le Cloud mondial.
+        © 2026 Épure Web. Tous droits réservés. Hébergé sur le Cloud mondial.
       </div>
     </div>
   </footer>
@@ -1674,7 +1899,7 @@
 
       if (mode === 'register') {
         heading.textContent = "Créer votre Espace Client";
-        sub.textContent = "Rejoignez SitePulse AI et ajoutez vos sites à suivre.";
+        sub.textContent = "Rejoignez Épure Web et ajoutez vos sites à suivre.";
         nameGroup.style.display = 'block';
         submitBtn.textContent = "S'inscrire";
         switchText.textContent = "Vous avez déjà un compte ?";
