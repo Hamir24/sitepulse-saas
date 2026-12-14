@@ -6,7 +6,7 @@
   },
   "email_settings": {
     "provider": "outbox",
-    "from_email": "SitePulse AI <alerts@sitepulse-ai.com>",
+    "from_email": "Épure Web <alerts@sitepulse-ai.com>",
     "resend_api_key": "",
     "smtp_host": "",
     "smtp_port": 587,
@@ -14,8 +14,8 @@
     "smtp_pass": ""
   },
   "general": {
-    "saas_name": "SitePulse AI",
+    "saas_name": "Épure Web",
     "support_email": "contact@sitepulse-ai.com",
-    "production_url": "https://sitepulse-saas.onrender.com"
+    "production_url": "https://sitepulse-saas-jvqg.onrender.com"
   }
 }
