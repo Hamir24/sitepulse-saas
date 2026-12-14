@@ -238,16 +238,9 @@ def send_audit_email(client_email, client_name, site_url, audit_data):
         except Exception as e:
             print(f"[MAILER ERROR] SMTP échoué : {e}")
 
-    # 3. Fallback : Sauvegarde dans Outbox (Simulation sans échec)
-    os.makedirs(OUTBOX_DIR, exist_ok=True)
-    slug = re.sub(r"[^A-Za-z0-9_-]", "_", client_email)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    file_path = os.path.join(OUTBOX_DIR, f"email_{slug}_{timestamp}.html")
-    with open(file_path, "w", encoding="utf-8") as f:
-        f.write(html_content)
-        
-    print(f"[MAILER] E-mail sauvegardé dans la boîte d'envoi locale : {file_path}")
-    return True, f"Sauvegardé dans Outbox : {file_path}"
+    # Never report a local file as a delivered email or store client reports on
+    # the ephemeral application filesystem.
+    return False, "Envoi impossible : configure Resend ou un serveur SMTP dans les variables d'environnement."
 
 if __name__ == "__main__":
     demo_audit = {
