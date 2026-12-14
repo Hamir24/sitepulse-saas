@@ -110,9 +110,9 @@ def generate_email_html(client_name, site_url, audit_data):
   <div style="max-width:600px; margin:0 auto; background-color:#141e33; border:1px solid #232f48; border-radius:16px; overflow:hidden;">
     
     <!-- Header -->
-    <div style="background:linear-gradient(135deg, #4f46e5, #7c3aed); padding:24px 30px; text-align:center;">
+    <div style="background:linear-gradient(135deg, #376d5f, #8b6f47); padding:24px 30px; text-align:center;">
       <h1 style="color:#ffffff; margin:0; font-size:24px; font-weight:800; letter-spacing:-0.5px;">⚡ Épure Web</h1>
-      <p style="color:#e0e7ff; margin:4px 0 0; font-size:13px;">Rapport d'audit technique Épure Web</p>
+      <p style="color:#e6eadf; margin:4px 0 0; font-size:13px;">Rapport d'audit technique Épure Web</p>
     </div>
 
     <!-- Body -->
@@ -123,9 +123,9 @@ def generate_email_html(client_name, site_url, audit_data):
       </p>
 
       <!-- Score Card -->
-      <div style="background:#090d16; border:1px solid #232f48; border-radius:12px; padding:20px; text-align:center; margin:24px 0;">
+      <div style="background:#101b17; border:1px solid #232f48; border-radius:12px; padding:20px; text-align:center; margin:24px 0;">
         <div style="font-size:12px; text-transform:uppercase; color:#94a3b8; letter-spacing:1px; font-weight:700;">Score Global de Santé</div>
-        <div style="font-size:48px; font-weight:800; color:{badge_color}; line-height:1.2; margin:6px 0;">{score} <span style="font-size:20px; color:#64748b;">/ 100</span></div>
+        <div style="font-size:48px; font-weight:800; color:{badge_color}; line-height:1.2; margin:6px 0;">{score} <span style="font-size:20px; color:#8d9b91;">/ 100</span></div>
         <div style="display:inline-block; background:rgba(255,255,255,0.08); padding:4px 12px; border-radius:20px; font-size:13px; font-weight:600; color:#fff;">
           {badge_label}
         </div>
@@ -165,7 +165,7 @@ def generate_email_html(client_name, site_url, audit_data):
 
       <!-- CTA -->
       <div style="text-align:center;">
-        <a href="https://sitepulse-saas-jvqg.onrender.com" style="display:inline-block; background:#4f46e5; color:#ffffff; text-decoration:none; padding:14px 28px; font-weight:700; border-radius:10px; font-size:14px;">
+        <a href="https://sitepulse-saas-jvqg.onrender.com" style="display:inline-block; background:#376d5f; color:#ffffff; text-decoration:none; padding:14px 28px; font-weight:700; border-radius:10px; font-size:14px;">
           Accéder à mon Espace Client
         </a>
       </div>
@@ -173,7 +173,7 @@ def generate_email_html(client_name, site_url, audit_data):
     </div>
 
     <!-- Footer -->
-    <div style="background:#090d16; padding:18px 30px; text-align:center; border-top:1px solid #232f48; font-size:12px; color:#64748b;">
+    <div style="background:#101b17; padding:18px 30px; text-align:center; border-top:1px solid #2c4035; font-size:12px; color:#8d9b91;">
       Rapport généré le {date_str} par votre service Épure Web.<br>
       © 2026 Épure Web — Tous droits réservés.
     </div>
