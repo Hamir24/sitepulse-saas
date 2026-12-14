@@ -24,7 +24,7 @@ Les entrées de clients.json restent prises en charge pour les clients historiqu
 
 ---
 
-## 🎯 3. La méthode infaillible pour décrocher vos 3 premiers clients (0€ de pub)
+## 🎯 3. Une méthode simple pour trouver vos premiers clients
 
 Comme vous avez un moteur d'audit déjà prêt, vous avez une arme de vente massive : **l'audit gratuit d'accroche**.
 
@@ -54,7 +54,7 @@ Le rapport d'audit est créé instantanément dans le dossier `reports/`.
 > *Bien cordialement,*
 > *[Votre Prénom]*
 
-💡 **Pourquoi ça marche ?** Parce que vous n'essayez pas de leur vendre du vent : vous leur apportez une preuve concrète et chiffrée dès le premier message.
+💡 Cette approche peut aider à ouvrir une conversation, mais elle ne garantit ni rendez-vous ni vente. Vérifie les constats du rapport avant de l'envoyer.
 
 ---
 
@@ -73,3 +73,17 @@ Le rapport d'audit est créé instantanément dans le dossier `reports/`.
 Vous disposez d'une page de présentation moderne déjà créée :
 * Fichier : `index.html`
 * Vous pouvez faire un double-clic dessus pour l'ouvrir dans Chrome, Edge ou Firefox et voir votre tableau de bord en direct !
+
+---
+
+## ✅ 6. Avant d'accueillir des clients payants
+
+Le site en ligne est une version de démonstration tant que les étapes ci-dessous ne sont pas terminées.
+
+1. **Conserver les comptes** : le service Render gratuit perd les fichiers locaux lors des redémarrages et redéploiements. Passe le service Web sur un forfait payant puis attache un disque persistant d'au moins 1 Go. Configure `DATABASE_PATH=/var/data/sitepulse.db` dans Render pour écrire la base sur ce disque. Le code actuel utilise SQLite. Pour PostgreSQL, il faudra d'abord ajouter et tester la migration dans l'application.
+2. **Configurer les paiements** : crée des liens d'abonnement en mode Live dans Stripe, puis ajoute `STRIPE_STARTER_URL`, `STRIPE_PRO_URL` et `STRIPE_AGENCY_URL` dans l'environnement Render. Les liens de test sont ignorés par l'application.
+3. **Configurer les e-mails** : vérifie ton domaine d'envoi auprès de Resend puis ajoute `RESEND_API_KEY` et `EMAIL_FROM` à Render. Sans fournisseur configuré, l'application indique maintenant que l'e-mail n'est pas parti.
+4. **Publier les informations légales** : ajoute des mentions légales, conditions de vente et politique de confidentialité contenant les informations réelles de l'entreprise, les coordonnées et les pratiques de traitement des données.
+5. **Compléter les parcours compte et facturation** : il manque encore la vérification d'adresse e-mail, la réinitialisation du mot de passe et la synchronisation automatique des abonnements Stripe avec les comptes. Ne configure pas de paiements Live avant d'avoir terminé et testé ces fonctions.
+
+Ne colle jamais de clé API ou de mot de passe dans le dépôt GitHub ni dans une conversation. Ajoute ces valeurs dans **Render > Environment**.

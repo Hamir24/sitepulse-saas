@@ -1722,6 +1722,7 @@
     let currentAuditSiteId = null;
     let currentAuditSiteUrl = null;
     let stripeSettings = {};
+    let paymentsAvailable = false;
     let aiAvailable = false;
     let aiAnalysisDone = false;
 
@@ -1739,6 +1740,7 @@
         if (cfgRes.ok) {
           const cfg = await cfgRes.json();
           stripeSettings = cfg.stripe || {};
+          paymentsAvailable = Boolean(cfg.payments_available);
           aiAvailable = Boolean(cfg.ai_available);
         }
       } catch (e) {
@@ -1902,6 +1904,8 @@
         sub.textContent = "Rejoignez Épure Web et ajoutez vos sites à suivre.";
         nameGroup.style.display = 'block';
         submitBtn.textContent = "S'inscrire";
+        document.getElementById('input-password').minLength = 12;
+        document.getElementById('input-password').autocomplete = "new-password";
         switchText.textContent = "Vous avez déjà un compte ?";
         switchLink.textContent = "Se connecter";
       } else {
@@ -1909,6 +1913,8 @@
         sub.textContent = "Accédez à votre espace de surveillance privé.";
         nameGroup.style.display = 'none';
         submitBtn.textContent = "Se connecter";
+        document.getElementById('input-password').minLength = 0;
+        document.getElementById('input-password').autocomplete = "current-password";
         switchText.textContent = "Pas encore de compte ?";
         switchLink.textContent = "Créer un compte";
       }
@@ -2190,19 +2196,13 @@
     function checkoutPlan(plan) {
       const key = plan + '_payment_url';
       const stripeUrl = stripeSettings[key];
-      
-      if (stripeUrl && stripeUrl.startsWith('http') && !stripeUrl.includes('test_')) {
-        // Redirection vers le vrai Stripe Checkout
+
+      if (stripeUrl && paymentsAvailable && stripeUrl.startsWith('https://buy.stripe.com/') && !stripeUrl.includes('test_')) {
         window.location.href = stripeUrl;
-      } else {
-        // Mode démo / pré-inscription
-        if (!currentUserData) {
-          alert(`Formule ${plan.toUpperCase()} sélectionnée !\n\nCréez votre compte en 10 secondes pour démarrer votre essai ou finaliser l'abonnement.`);
-          openAuth('register');
-        } else {
-          alert(`Formule ${plan.toUpperCase()} enregistrée pour votre compte ${currentUserData.email} !\n\nPour connecter vos vrais liens de paiement Stripe, renseignez-les dans le fichier config.json.`);
-        }
+        return;
       }
+
+      alert("Le paiement en ligne n'est pas encore activé. Les abonnements ne sont pas encaissés pour le moment.");
     }
 
     // Envoi du rapport d'audit par e-mail en 1 clic

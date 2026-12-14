@@ -143,6 +143,18 @@ class MailHandlingTests(unittest.TestCase):
         self.assertFalse(sent)
         self.assertEqual(message, "Adresse e-mail invalide")
 
+    def test_unconfigured_email_is_not_reported_as_sent(self):
+        with patch.dict(os.environ, {
+            "RESEND_API_KEY": "",
+            "SMTP_HOST": "",
+            "SMTP_USER": "",
+        }):
+            sent, message = mailer.send_audit_email(
+                "client@example.com", "Client", "https://example.com", {"score": 80}
+            )
+        self.assertFalse(sent)
+        self.assertIn("configure", message.lower())
+
 
 def sample_ai_audit():
     return {
@@ -318,9 +330,61 @@ class NewRouteTests(unittest.TestCase):
         run_audit.assert_called_once_with("https://saved.example.test/")
         save_result.assert_called_once_with(12, payload)
 
-if __name__ == "__main__":
-    unittest.main()
 
+class RegistrationValidationTests(unittest.TestCase):
+    def _make_handler(self, body):
+        handler = object.__new__(server.SaaSHandler)
+        handler.path = "/api/register"
+        handler._read_json_body = lambda: body
+        handler._rate_limited = lambda *args: False
+        handler._send_json = lambda payload, status=200: (payload, status)
+        return handler
+
+    @patch("server.db.register_user", return_value=({"token": "t", "user": {}}, None))
+    def test_registration_preserves_password_whitespace(self, register_user):
+        handler = self._make_handler({
+            "name": "Client",
+            "email": "client@example.com",
+            "password": "  correct horse  ",
+        })
+        payload, status = handler.do_POST()
+        self.assertEqual(status, 200)
+        register_user.assert_called_once_with("Client", "client@example.com", "  correct horse  ")
+
+    @patch("server.db.register_user")
+    def test_registration_requires_a_strong_password(self, register_user):
+        handler = self._make_handler({
+            "name": "Client",
+            "email": "client@example.com",
+            "password": "short",
+        })
+        payload, status = handler.do_POST()
+        self.assertEqual(status, 400)
+        self.assertIn("12", payload["error"])
+        register_user.assert_not_called()
+
+
+class StripeConfigurationTests(unittest.TestCase):
+    def _make_handler(self):
+        handler = object.__new__(server.SaaSHandler)
+        handler.path = "/api/config"
+        handler._send_json = lambda payload, status=200: (payload, status)
+        return handler
+
+    @patch("server.ai_insights.is_enabled", return_value=False)
+    def test_config_does_not_expose_test_links(self, _enabled):
+        payload, status = self._make_handler().do_GET()
+        self.assertEqual(status, 200)
+        self.assertFalse(payload["payments_available"])
+        self.assertEqual(payload["stripe"]["starter_payment_url"], "")
+
+    @patch("server.ai_insights.is_enabled", return_value=False)
+    def test_config_accepts_live_link_from_environment(self, _enabled):
+        with patch.dict(os.environ, {"STRIPE_STARTER_URL": "https://buy.stripe.com/liveExample"}):
+            payload, status = self._make_handler().do_GET()
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["payments_available"])
+        self.assertEqual(payload["stripe"]["starter_payment_url"], "https://buy.stripe.com/liveExample")
 
 if __name__ == "__main__":
     unittest.main()
