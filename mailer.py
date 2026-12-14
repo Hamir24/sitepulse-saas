@@ -1,5 +1,5 @@
 """
-Module d'envoi d'e-mails pour SitePulse AI.
+Module d'envoi d'e-mails pour Épure Web.
 100% Python Standard Library.
 Gère la génération des e-mails HTML professionnels et l'expédition via Resend API, SMTP ou boîte d'envoi locale.
 """
@@ -21,7 +21,7 @@ OUTBOX_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reports",
 def get_email_config():
     config = {
         "provider": "outbox",
-        "from_email": "SitePulse AI <alerts@sitepulse-ai.com>",
+        "from_email": "Épure Web <alerts@sitepulse-ai.com>",
         "resend_api_key": "",
         "smtp_host": "",
         "smtp_port": 587,
@@ -111,8 +111,8 @@ def generate_email_html(client_name, site_url, audit_data):
     
     <!-- Header -->
     <div style="background:linear-gradient(135deg, #4f46e5, #7c3aed); padding:24px 30px; text-align:center;">
-      <h1 style="color:#ffffff; margin:0; font-size:24px; font-weight:800; letter-spacing:-0.5px;">⚡ SitePulse AI</h1>
-      <p style="color:#e0e7ff; margin:4px 0 0; font-size:13px;">Rapport d'audit technique SitePulse AI</p>
+      <h1 style="color:#ffffff; margin:0; font-size:24px; font-weight:800; letter-spacing:-0.5px;">⚡ Épure Web</h1>
+      <p style="color:#e0e7ff; margin:4px 0 0; font-size:13px;">Rapport d'audit technique Épure Web</p>
     </div>
 
     <!-- Body -->
@@ -165,7 +165,7 @@ def generate_email_html(client_name, site_url, audit_data):
 
       <!-- CTA -->
       <div style="text-align:center;">
-        <a href="https://sitepulse-saas.onrender.com" style="display:inline-block; background:#4f46e5; color:#ffffff; text-decoration:none; padding:14px 28px; font-weight:700; border-radius:10px; font-size:14px;">
+        <a href="https://sitepulse-saas-jvqg.onrender.com" style="display:inline-block; background:#4f46e5; color:#ffffff; text-decoration:none; padding:14px 28px; font-weight:700; border-radius:10px; font-size:14px;">
           Accéder à mon Espace Client
         </a>
       </div>
@@ -174,8 +174,8 @@ def generate_email_html(client_name, site_url, audit_data):
 
     <!-- Footer -->
     <div style="background:#090d16; padding:18px 30px; text-align:center; border-top:1px solid #232f48; font-size:12px; color:#64748b;">
-      Rapport généré le {date_str} par votre service SitePulse AI.<br>
-      © 2026 SitePulse AI — Tous droits réservés.
+      Rapport généré le {date_str} par votre service Épure Web.<br>
+      © 2026 Épure Web — Tous droits réservés.
     </div>
 
   </div>
