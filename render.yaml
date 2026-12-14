@@ -5,3 +5,11 @@ services:
     buildCommand: ""
     startCommand: python server.py
     plan: free
+    envVars:
+      - key: TRUSTED_PROXY_COUNT
+        value: "2"
+      - key: OPENAI_MODEL
+        value: gpt-6-luna
+      - key: OPENAI_API_KEY
+        sync: false
+

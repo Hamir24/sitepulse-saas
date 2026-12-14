@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#4f46e5">
   <link rel="manifest" href="/manifest.json">
-  <title>SitePulse AI — Surveillance Web & Audit Nocturne Automatisé par IA</title>
+  <title>SitePulse AI — Audit SEO et technique de sites web</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -477,6 +477,34 @@
       margin-top: 16px;
     }
 
+    .history-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      overflow-x: auto;
+      min-height: 150px;
+      padding: 12px 2px 4px;
+    }
+
+    .history-point {
+      flex: 0 0 42px;
+      display: flex;
+      min-height: 132px;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .history-bar {
+      width: 25px;
+      min-height: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #818cf8, #4f46e5);
+    }
+
     th {
       color: var(--text-muted);
       font-size: 0.75rem;
@@ -872,7 +900,7 @@
             <h2 style="font-size: 1.8rem; font-weight: 800;">Espace de Surveillance Privé</h2>
             <span id="role-pill" class="status-badge" style="background: rgba(99, 102, 241, 0.2); color: #818cf8; border-color: rgba(99, 102, 241, 0.4);">Chargement...</span>
           </div>
-          <p id="user-info-text" style="color: var(--text-muted); font-size: 0.95rem;">Compte actif • Inspection automatique programmée à 00:00 UTC</p>
+          <p id="user-info-text" style="color: var(--text-muted); font-size: 0.95rem;">Compte actif • Sites enregistrés dans votre espace</p>
         </div>
         <div>
           <button class="btn btn-primary" onclick="promptAddSite()">+ Ajouter un site à surveiller</button>
@@ -897,6 +925,14 @@
             </tbody>
           </table>
         </div>
+        <div id="history-panel" class="detail-box" style="display:none; margin-top:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <h3 id="history-title" style="color:#818cf8; margin:0;">Historique des audits</h3>
+            <button class="btn btn-secondary" onclick="closeSiteHistory()" style="padding:6px 12px;">Fermer</button>
+          </div>
+          <p id="history-summary" style="color:var(--text-muted); margin:10px 0 0;"></p>
+          <div id="history-chart" class="history-bars" role="img" aria-label="Évolution des scores d'audit"></div>
+        </div>
       </div>
     </section>
 
@@ -904,7 +940,7 @@
     <section class="hero" id="audit-live">
       <div class="hero-badge">
         <span class="hero-badge-pulse"></span>
-        <span>Moteur IA 2.0 Actif • Surveillance Nocturne Automatique</span>
+        <span>Audit web en direct • Analyse de critères techniques</span>
       </div>
 
       <h1>
@@ -913,7 +949,7 @@
       </h1>
 
       <p>
-        SitePulse AI inspecte automatiquement vos sites chaque nuit : indisponibilité, ralentissements serveurs, erreurs SEO, balises manquantes et certificats SSL expirés.
+        Auditez un site en direct : disponibilité, vitesse, SEO, certificat SSL, balises et en-têtes de sécurité.
       </p>
 
       <!-- Formulaire d'Audit Interactif en Direct -->
@@ -939,16 +975,16 @@
       <!-- Stats Strip -->
       <div class="stats-strip">
         <div class="stat-card stat-pill">
-          <div class="stat-number">99.9%</div>
-          <div class="stat-desc">Fiabilité de Détection</div>
+          <div class="stat-number">10+</div>
+          <div class="stat-desc">Critères techniques analysés</div>
         </div>
         <div class="stat-card stat-pill">
-          <div class="stat-number">&lt; 850 ms</div>
-          <div class="stat-desc">Vitesse d'Audit Instantané</div>
+          <div class="stat-number">À la demande</div>
+          <div class="stat-desc">Audit en direct</div>
         </div>
         <div class="stat-card stat-pill">
-          <div class="stat-number">00:00 UTC</div>
-          <div class="stat-desc">Tournée d'Inspection Nocturne</div>
+          <div class="stat-number">Planifiable</div>
+          <div class="stat-desc">Avec un planificateur externe</div>
         </div>
         <div class="stat-card stat-pill">
           <div class="stat-number">0 Code</div>
@@ -991,9 +1027,20 @@
           <ul id="res-recs-list"></ul>
         </div>
 
+        <div id="ai-insights-panel" class="detail-box" style="display:none; margin-bottom:24px;">
+          <h3 style="color:#c4b5fd;">✨ Conseiller IA</h3>
+          <p style="color:var(--text-muted); margin:0 0 14px;">L'IA reformule les mesures de l'audit en actions priorisées. Elle reçoit des chiffres et des codes de contrôle, pas le contenu de la page.</p>
+          <button id="ai-insights-button" class="btn btn-primary" onclick="analyzeCurrentAudit()">Générer des conseils IA</button>
+          <p id="ai-insights-status" role="status" aria-live="polite" style="color:var(--text-muted);"></p>
+          <div id="ai-insights-result" style="display:none;">
+            <p id="ai-insights-summary" style="color:#e2e8f0; line-height:1.6;"></p>
+            <ol id="ai-insights-actions" style="padding-left:22px;"></ol>
+          </div>
+        </div>
+
         <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
           <button onclick="saveCurrentAuditedSite()" class="btn btn-success" style="font-size: 0.95rem; padding: 14px 24px;">
-            🛡️ Mettre ce site sous surveillance
+            🛡️ Enregistrer ce site dans mon suivi
           </button>
           <button onclick="window.print()" class="btn btn-secondary" style="font-size: 0.95rem; padding: 14px 20px;">
             🖨️ Imprimer / Sauvegarder en PDF
@@ -1009,26 +1056,26 @@
     <section id="fonctionnalites">
       <div class="section-header">
         <h2>Une Veille Complète Pour Protéger Votre Chiffre d'Affaires</h2>
-        <p>Notre agent IA effectue les vérifications techniques qu'une équipe de développeurs ferait chaque matin.</p>
+        <p>Le moteur mesure des critères techniques. Un conseiller IA peut ensuite transformer les résultats en étapes concrètes lorsqu'il est configuré.</p>
       </div>
 
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon-box">⏱️</div>
           <h3>Vitesse & Temps de Réponse</h3>
-          <p>Mesure à la milliseconde près du temps de chargement. Alerte immédiate si le serveur ralentit ou subit une surcharge.</p>
+          <p>Mesure du temps de réponse au moment de l'audit. Les alertes continues nécessitent un planificateur configuré.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon-box">🔒</div>
           <h3>Surveillance SSL & HTTPS</h3>
-          <p>Contrôle continu de la validité de votre certificat de sécurité. Évitez l'avertissement dissuasif "Site non sécurisé".</p>
+          <p>Vérification de la connexion HTTPS et de quelques en-têtes de sécurité pendant l'audit.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon-box">📈</div>
           <h3>Audit Balises SEO & Titres</h3>
-          <p>Vérification de la balise Title, de la méta-description et des balises H1 pour garantir un positionnement maximal sur Google.</p>
+          <p>Vérification de la présence et de la longueur du titre, de la méta-description et de la structure H1.</p>
         </div>
 
         <div class="feature-card">
@@ -1067,14 +1114,14 @@
 
         <div class="step-card">
           <div class="step-badge">2</div>
-          <h3>L'IA Inspecte chaque Nuit</h3>
-          <p>À minuit pile, notre robot autonome teste l'accessibilité, les performances et les anomalies techniques.</p>
+          <h3>Analysez les résultats</h3>
+          <p>Consultez les critères mesurés et demandez une explication IA si elle est activée sur le serveur.</p>
         </div>
 
         <div class="step-card">
           <div class="step-badge">3</div>
           <h3>Recevez vos Rapports & Alertes</h3>
-          <p>Consultez votre tableau de bord en direct ou recevez votre rapport récapitulatif avec les actions concrètes à mener.</p>
+          <p>Consultez votre historique dans le tableau de bord. Les audits automatiques et leurs horaires dépendent d'un planificateur externe.</p>
         </div>
       </div>
     </section>
@@ -1094,7 +1141,7 @@
           <div class="price-amount">19€ <span>/mois</span></div>
           <ul class="features-list">
             <li>1 site web sous surveillance</li>
-            <li>Audit automatique hebdomadaire</li>
+            <li>Audits manuels à la demande</li>
             <li>Contrôle SSL & Uptime</li>
             <li>Plan d'action d'optimisation</li>
             <li>Support par e-mail</li>
@@ -1110,8 +1157,8 @@
           <div class="price-amount">49€ <span>/mois</span></div>
           <ul class="features-list">
             <li>Jusqu'à 3 sites web surveillés</li>
-            <li><strong>Audit nocturne quotidien (00:00 UTC)</strong></li>
-            <li>Alertes instantanées de panne critique</li>
+            <li><strong>Audits groupés via un planificateur externe</strong></li>
+            <li>Rapports d'audit téléchargeables</li>
             <li>Vérification SEO & Balises complète</li>
             <li>Rapports téléchargeables</li>
             <li>Support prioritaire 7j/7</li>
@@ -1126,7 +1173,7 @@
           <div class="price-amount">149€ <span>/mois</span></div>
           <ul class="features-list">
             <li>Jusqu'à 15 sites clients sous veille</li>
-            <li>Audit quotidien pour tous les sites</li>
+            <li>Audit quotidien avec un planificateur configuré</li>
             <li>Master Digest global pour l'équipe</li>
             <li>Rapports en marque blanche personnalisables</li>
             <li>Accès API & export JSON</li>
@@ -1193,7 +1240,17 @@
     let currentUserData = null;
     let token = localStorage.getItem('sitepulse_token');
     let currentAuditResult = null;
+    let currentAuditSiteId = null;
+    let currentAuditSiteUrl = null;
     let stripeSettings = {};
+    let aiAvailable = false;
+    let aiAnalysisDone = false;
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+      });
+    }
 
     // Au chargement de la page
     async function initApp() {
@@ -1203,6 +1260,7 @@
         if (cfgRes.ok) {
           const cfg = await cfgRes.json();
           stripeSettings = cfg.stripe || {};
+          aiAvailable = Boolean(cfg.ai_available);
         }
       } catch (e) {
         console.error("Config Stripe indisponible :", e);
@@ -1238,7 +1296,7 @@
 
         navContainer.innerHTML = `
           <div style="display: flex; align-items: center; gap: 10px; background: rgba(20, 30, 51, 0.7); border: 1px solid var(--border); padding: 6px 14px; border-radius: 30px; font-size: 0.85rem;">
-            <span>👤 <strong>${currentUserData.name}</strong></span>
+            <span>👤 <strong>${escapeHtml(currentUserData.name)}</strong></span>
             <span class="status-badge" style="${isAdmin ? 'background: rgba(129, 140, 248, 0.2); color: #818cf8; border-color: rgba(129, 140, 248, 0.4);' : ''}">${roleText}</span>
           </div>
           <button class="btn btn-danger-ghost" onclick="handleLogout()">Déconnexion</button>
@@ -1260,33 +1318,89 @@
       if (!token) return;
       try {
         const res = await fetch('/api/my-sites', {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: { 'Authorization': 'Bearer ' + token }
         });
         const data = await res.json();
         const tbody = document.getElementById('sites-tbody');
-        tbody.innerHTML = '';
+        tbody.replaceChildren();
 
         if (data.is_admin) {
           document.getElementById('table-heading').textContent = "🛡️ Portefeuille Global des Clients (Vue Fondateur)";
         }
 
         if (!data.sites || data.sites.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 24px;">Aucun site sous surveillance pour le moment. Cliquez sur "+ Ajouter un site à surveiller" !</td></tr>`;
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">Aucun site enregistré pour le moment.</td></tr>';
           return;
         }
 
-        data.sites.forEach(s => {
+        data.sites.forEach(function (site) {
           const tr = document.createElement('tr');
-          const ownerTag = s.owner_name ? `<br><small style="color: #64748b;">Propriétaire : ${s.owner_name}</small>` : '';
-          tr.innerHTML = `
-            <td><strong>${s.name}</strong>${ownerTag}</td>
-            <td><a href="${s.url}" target="_blank" style="color: #818cf8; text-decoration: none;">${s.url}</a></td>
-            <td><span class="status-badge">🟢 Actif (00:00 UTC)</span></td>
-            <td>Aujourd'hui (200 OK)</td>
-            <td>
-              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="quickAudit('${s.url}')">Tester</button>
-            </td>
-          `;
+          const nameCell = document.createElement('td');
+          const name = document.createElement('strong');
+          name.textContent = site.name || 'Site sans nom';
+          nameCell.appendChild(name);
+          if (site.owner_name) {
+            nameCell.appendChild(document.createElement('br'));
+            const owner = document.createElement('small');
+            owner.style.color = '#64748b';
+            owner.textContent = 'Propriétaire : ' + site.owner_name;
+            nameCell.appendChild(owner);
+          }
+
+          const urlCell = document.createElement('td');
+          const siteUrl = String(site.url || '');
+          try {
+            const parsedUrl = new URL(siteUrl);
+            if (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') {
+              const link = document.createElement('a');
+              link.href = parsedUrl.href;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.style.color = '#818cf8';
+              link.style.textDecoration = 'none';
+              link.textContent = siteUrl;
+              urlCell.appendChild(link);
+            } else {
+              urlCell.textContent = siteUrl;
+            }
+          } catch (_) {
+            urlCell.textContent = siteUrl;
+          }
+
+          const stateCell = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'status-badge';
+          badge.textContent = site.active ? '🟢 En suivi' : 'Désactivé';
+          stateCell.appendChild(badge);
+
+          const auditCell = document.createElement('td');
+          if (site.last_audit_at) {
+            const statusText = site.last_status_code ? ' • HTTP ' + site.last_status_code : '';
+            const scoreText = site.last_score === null || site.last_score === undefined ? '' : ' • ' + site.last_score + '/100';
+            auditCell.textContent = site.last_audit_at + statusText + scoreText;
+          } else {
+            auditCell.textContent = 'Aucun audit récent';
+          }
+
+          const actionCell = document.createElement('td');
+          const button = document.createElement('button');
+          button.className = 'btn btn-secondary';
+          button.style.padding = '6px 12px';
+          button.style.fontSize = '0.8rem';
+          button.textContent = 'Tester';
+          button.addEventListener('click', function () { quickAudit(siteUrl, site.id); });
+          actionCell.appendChild(button);
+
+          const historyButton = document.createElement('button');
+          historyButton.className = 'btn btn-secondary';
+          historyButton.style.padding = '6px 12px';
+          historyButton.style.fontSize = '0.8rem';
+          historyButton.style.marginLeft = '6px';
+          historyButton.textContent = 'Historique';
+          historyButton.addEventListener('click', function () { loadSiteHistory(site.id, site.name); });
+          actionCell.appendChild(historyButton);
+
+          tr.append(nameCell, urlCell, stateCell, auditCell, actionCell);
           tbody.appendChild(tr);
         });
       } catch (err) {
@@ -1306,7 +1420,7 @@
 
       if (mode === 'register') {
         heading.textContent = "Créer votre Espace Client";
-        sub.textContent = "Rejoignez SitePulse AI et activez la surveillance de vos sites.";
+        sub.textContent = "Rejoignez SitePulse AI et ajoutez vos sites à suivre.";
         nameGroup.style.display = 'block';
         submitBtn.textContent = "S'inscrire";
         switchText.textContent = "Vous avez déjà un compte ?";
@@ -1390,15 +1504,17 @@
       });
       const data = await res.json();
       if (data.success) {
-        alert("✅ Site ajouté avec succès à la surveillance nocturne !");
+        alert("✅ Site ajouté avec succès à votre compte pour le suivi.");
         fetchMonitoredSites();
       } else {
         alert("Erreur : " + data.error);
       }
     }
 
-    async function quickAudit(url) {
+    async function quickAudit(url, siteId) {
       document.getElementById('audit-input').value = url;
+      currentAuditSiteId = siteId || null;
+      currentAuditSiteUrl = siteId ? url : null;
       document.getElementById('audit-submit-btn').click();
     }
 
@@ -1407,6 +1523,8 @@
       const input = document.getElementById('audit-input');
       const btn = document.getElementById('audit-submit-btn');
       const targetUrl = input.value.trim();
+      const savedSiteId = currentAuditSiteId && targetUrl === currentAuditSiteUrl
+        ? currentAuditSiteId : null;
 
       btn.disabled = true;
       btn.innerHTML = '<span>⏳ Analyse en direct...</span>';
@@ -1414,12 +1532,16 @@
       try {
         const res = await fetch('/api/audit', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: targetUrl })
+          headers: savedSiteId ? {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          } : { 'Content-Type': 'application/json' },
+          body: JSON.stringify(savedSiteId ? { url: targetUrl, site_id: savedSiteId } : { url: targetUrl })
         });
         const data = await res.json();
         currentAuditResult = data;
         displayAudit(data);
+        if (savedSiteId && data.success) fetchMonitoredSites();
       } catch (err) {
         alert("Erreur lors de l'audit : " + err);
       } finally {
@@ -1432,27 +1554,157 @@
       const sec = document.getElementById('result-section');
       sec.style.display = 'block';
       sec.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('res-target-url').textContent = data.url || '';
 
-      document.getElementById('res-target-url').textContent = data.url;
-      
-      const cms = (data.metrics && data.metrics.cms_detected) ? data.metrics.cms_detected : "Non détecté";
-      const hasHsts = data.metrics && data.metrics.security_headers && data.metrics.security_headers.hsts;
-      const hstsBadge = hasHsts ? '<span style="color:#34d399; font-weight:700;">✓ HSTS Actif</span>' : '<span style="color:#f59e0b; font-weight:700;">Sans HSTS</span>';
-      
-      document.getElementById('res-target-meta').innerHTML = `
-        Vitesse : <strong>${data.response_time_ms} ms</strong> • 
-        Statut : <strong>HTTP ${data.status_code}</strong> • 
-        Technologie : <strong style="color:#818cf8;">${cms}</strong> • 
-        Sécurité : ${hstsBadge}
-      `;
+      if (!data.success) {
+        document.getElementById('res-target-meta').textContent = data.error || 'Audit impossible.';
+        document.getElementById('res-score-display').textContent = '—';
+        document.getElementById('res-strengths-list').replaceChildren();
+        document.getElementById('res-alerts-list').replaceChildren();
+        document.getElementById('res-recs-list').replaceChildren();
+        document.getElementById('ai-insights-panel').style.display = 'none';
+        return;
+      }
+
+      const aiPanel = document.getElementById('ai-insights-panel');
+      aiPanel.style.display = aiAvailable ? 'block' : 'none';
+      aiAnalysisDone = false;
+      document.getElementById('ai-insights-button').disabled = false;
+      document.getElementById('ai-insights-button').textContent = 'Générer des conseils IA';
+      document.getElementById('ai-insights-status').textContent = '';
+      document.getElementById('ai-insights-result').style.display = 'none';
+      document.getElementById('ai-insights-actions').replaceChildren();
+
+      const cms = escapeHtml((data.metrics && data.metrics.cms_detected) || 'Non détecté');
+      const hasHsts = Boolean(data.metrics && data.metrics.security_headers && data.metrics.security_headers.hsts);
+      const hstsBadge = hasHsts
+        ? '<span style="color:#34d399;font-weight:700;">✓ HSTS Actif</span>'
+        : '<span style="color:#f59e0b;font-weight:700;">Sans HSTS</span>';
+      const responseTime = Number(data.response_time_ms) || 0;
+      const statusCode = Number(data.status_code) || 0;
+
+      document.getElementById('res-target-meta').innerHTML =
+        'Vitesse : <strong>' + responseTime + ' ms</strong> • ' +
+        'Statut : <strong>HTTP ' + statusCode + '</strong> • ' +
+        'Technologie : <strong style="color:#818cf8;">' + cms + '</strong> • ' +
+        'Sécurité : ' + hstsBadge;
 
       const scoreEl = document.getElementById('res-score-display');
-      scoreEl.textContent = data.score;
+      scoreEl.textContent = Number(data.score) || 0;
       scoreEl.style.color = data.score >= 80 ? '#34d399' : (data.score >= 50 ? '#fbbf24' : '#ef4444');
 
-      document.getElementById('res-strengths-list').innerHTML = (data.points_forts || []).map(p => `<li>✓ ${p}</li>`).join('') || '<li>Aucun point fort spécifique.</li>';
-      document.getElementById('res-alerts-list').innerHTML = (data.alertes || []).map(a => `<li>⚠️ ${a}</li>`).join('') || '<li>Aucune alerte majeure détectée.</li>';
-      document.getElementById('res-recs-list').innerHTML = (data.recommandations || []).map((r, i) => `<li><strong>${i+1}.</strong> ${r}</li>`).join('') || '<li>Le site respecte les meilleures pratiques.</li>';
+      document.getElementById('res-strengths-list').innerHTML =
+        (data.points_forts || []).map(function (point) { return '<li>✓ ' + escapeHtml(point) + '</li>'; }).join('') ||
+        '<li>Aucun point fort spécifique.</li>';
+      document.getElementById('res-alerts-list').innerHTML =
+        (data.alertes || []).map(function (alert) { return '<li>⚠️ ' + escapeHtml(alert) + '</li>'; }).join('') ||
+        '<li>Aucune alerte majeure détectée.</li>';
+      document.getElementById('res-recs-list').innerHTML =
+        (data.recommandations || []).map(function (recommendation, i) {
+          return '<li><strong>' + (i + 1) + '.</strong> ' + escapeHtml(recommendation) + '</li>';
+        }).join('') ||
+        '<li>Aucune recommandation spécifique.</li>';
+    }
+
+    async function analyzeCurrentAudit() {
+      if (!currentAuditResult || !currentAuditResult.success) return;
+      if (aiAnalysisDone) return;
+      if (!token || !currentUserData) {
+        document.getElementById('ai-insights-status').textContent = 'Connectez-vous pour demander une analyse IA.';
+        openAuth('login');
+        return;
+      }
+      const button = document.getElementById('ai-insights-button');
+      const status = document.getElementById('ai-insights-status');
+      button.disabled = true;
+      status.textContent = 'Analyse des mesures…';
+      try {
+        const res = await fetch('/api/ai-insights', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ audit_data: currentAuditResult })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Analyse IA indisponible.');
+        const analysis = data.analysis || {};
+        document.getElementById('ai-insights-summary').textContent = analysis.summary || '';
+        const actions = document.getElementById('ai-insights-actions');
+        actions.replaceChildren();
+        (analysis.actions || []).forEach(function (action) {
+          const item = document.createElement('li');
+          item.style.marginBottom = '14px';
+          const title = document.createElement('strong');
+          title.textContent = (action.priority || 'Moyenne') + ' — ' + (action.title || 'Action recommandée');
+          const reason = document.createElement('p');
+          reason.textContent = action.reason || '';
+          reason.style.margin = '4px 0';
+          item.append(title, reason);
+          if (Array.isArray(action.steps) && action.steps.length) {
+            const steps = document.createElement('ul');
+            action.steps.forEach(function (step) {
+              const stepItem = document.createElement('li');
+              stepItem.textContent = step;
+              steps.appendChild(stepItem);
+            });
+            item.appendChild(steps);
+          }
+          actions.appendChild(item);
+        });
+        document.getElementById('ai-insights-result').style.display = 'block';
+        status.textContent = 'Conseils générés à partir des mesures de cet audit.';
+        aiAnalysisDone = true;
+        button.textContent = 'Conseils générés';
+      } catch (err) {
+        status.textContent = err.message || 'Analyse IA indisponible.';
+      } finally {
+        button.disabled = aiAnalysisDone;
+      }
+    }
+
+    async function loadSiteHistory(siteId, siteName) {
+      const panel = document.getElementById('history-panel');
+      const title = document.getElementById('history-title');
+      const summary = document.getElementById('history-summary');
+      const chart = document.getElementById('history-chart');
+      panel.style.display = 'block';
+      title.textContent = 'Historique — ' + (siteName || 'Site');
+      summary.textContent = 'Chargement…';
+      chart.replaceChildren();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      try {
+        const res = await fetch('/api/my-sites/' + encodeURIComponent(siteId) + '/history', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Historique indisponible.');
+        const points = (data.history || []).slice().reverse();
+        if (!points.length) {
+          summary.textContent = 'Aucun audit enregistré. Lancez « Tester » pour créer le premier point.';
+          return;
+        }
+        summary.textContent = points.length + ' audit(s) récent(s). Survolez une barre pour voir la date et la note.';
+        points.forEach(function (point) {
+          const score = Math.max(0, Math.min(100, Number(point.score) || 0));
+          const column = document.createElement('div');
+          column.className = 'history-point';
+          column.title = (point.date || '') + ' — ' + score + '/100';
+          const value = document.createElement('strong');
+          value.textContent = score;
+          const bar = document.createElement('div');
+          bar.className = 'history-bar';
+          bar.style.height = Math.max(4, score * 1.05) + 'px';
+          const date = document.createElement('span');
+          date.textContent = (point.date || '').slice(5, 10);
+          column.append(value, bar, date);
+          chart.appendChild(column);
+        });
+      } catch (err) {
+        summary.textContent = err.message || 'Historique indisponible.';
+      }
+    }
+
+    function closeSiteHistory() {
+      document.getElementById('history-panel').style.display = 'none';
     }
 
     // Gestion des abonnements Stripe
@@ -1477,25 +1729,30 @@
     // Envoi du rapport d'audit par e-mail en 1 clic
     async function sendReportPrompt() {
       if (!currentAuditResult) return;
-      const defaultEmail = currentUserData ? currentUserData.email : "";
-      const email = prompt("À quelle adresse e-mail souhaitez-vous recevoir ce rapport d'audit ?", defaultEmail);
-      if (!email) return;
+      if (!currentUserData || !token) {
+        alert("Connecte-toi pour recevoir le rapport par e-mail.");
+        openAuth('login');
+        return;
+      }
 
+      const email = currentUserData.email;
       try {
         const res = await fetch('/api/send-test-email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
           body: JSON.stringify({
-            email: email,
             url: currentAuditResult.url,
             audit_data: currentAuditResult
           })
         });
         const data = await res.json();
         if (data.success) {
-          alert("✅ Rapport d'audit envoyé avec succès à " + email + " !\n\n(Vérifiez votre boîte de réception ou le dossier reports/emails_outbox)");
+          alert("✅ Rapport envoyé à " + email + " !");
         } else {
-          alert("Notice : " + data.message);
+          alert("Notice : " + (data.message || data.error || "Envoi impossible."));
         }
       } catch (err) {
         alert("Erreur lors de l'envoi : " + err);
@@ -1505,7 +1762,7 @@
     async function saveCurrentAuditedSite() {
       if (!currentAuditResult) return;
       if (!currentUserData) {
-        alert("Créez votre compte gratuit ou connectez-vous pour mettre ce site sous surveillance nocturne !");
+        alert("Créez votre compte gratuit ou connectez-vous pour enregistrer ce site dans votre suivi !");
         openAuth('register');
         return;
       }
@@ -1523,7 +1780,7 @@
       });
       const data = await res.json();
       if (data.success) {
-        alert("✅ Site ajouté à votre tableau de bord de surveillance !");
+        alert("✅ Site ajouté à votre compte.");
         fetchMonitoredSites();
       }
     }
@@ -1533,3 +1790,4 @@
 
 </body>
 </html>
+

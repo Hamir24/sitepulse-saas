@@ -12,9 +12,13 @@ import os
 import json
 from datetime import datetime
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitepulse.db")
+DB_PATH = os.path.abspath(
+    os.environ.get("DATABASE_PATH") or
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitepulse.db")
+)
 
 def get_db():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -218,19 +222,83 @@ def get_user_sites(user_id, is_admin=False):
         cursor = conn.cursor()
         if is_admin:
             cursor.execute("""
-                SELECT s.id, s.name, s.url, s.active, s.created_at, u.name as owner_name, u.email as owner_email
+                SELECT s.id, s.name, s.url, s.active, s.created_at,
+                       u.name as owner_name, u.email as owner_email,
+                       (SELECT MAX(a.date) FROM audits a WHERE a.site_id = s.id) AS last_audit_at,
+                       (SELECT a.score FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_score,
+                       (SELECT a.status_code FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_status_code
                 FROM sites s
                 JOIN users u ON s.user_id = u.id
                 ORDER BY s.id DESC
             """)
         else:
             cursor.execute("""
-                SELECT id, name, url, active, created_at
-                FROM sites
-                WHERE user_id = ?
-                ORDER BY id DESC
+                SELECT s.id, s.name, s.url, s.active, s.created_at,
+                       (SELECT MAX(a.date) FROM audits a WHERE a.site_id = s.id) AS last_audit_at,
+                       (SELECT a.score FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_score,
+                       (SELECT a.status_code FROM audits a WHERE a.site_id = s.id ORDER BY a.date DESC, a.id DESC LIMIT 1) AS last_status_code
+                FROM sites s
+                WHERE s.user_id = ?
+                ORDER BY s.id DESC
             """, (user_id,))
         return [dict(r) for r in cursor.fetchall()]
+
+def get_all_active_sites():
+    """Return monitored sites with their account contact details for scheduled audits."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT s.id AS site_id, s.user_id, s.name, s.url, s.active,
+                   s.created_at, u.name AS owner_name, u.email, u.plan
+            FROM sites s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.active = 1
+            ORDER BY s.id
+        """)
+        return [dict(row) for row in cursor.fetchall()]
+
+
+def get_user_site(site_id, user_id, is_admin=False):
+    """Return a saved site only when its owner (or an admin) may access it."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        if is_admin:
+            cursor.execute("SELECT id, user_id, name, url FROM sites WHERE id = ?", (site_id,))
+        else:
+            cursor.execute(
+                "SELECT id, user_id, name, url FROM sites WHERE id = ? AND user_id = ?",
+                (site_id, user_id),
+            )
+        row = cursor.fetchone()
+        return dict(row) if row else None
+
+
+def get_site_audit_history(site_id, user_id, is_admin=False, limit=30):
+    """Return recent audit points, or None when the user cannot access the site."""
+    try:
+        limit = max(1, min(int(limit), 50))
+    except (TypeError, ValueError):
+        limit = 30
+    with get_db() as conn:
+        cursor = conn.cursor()
+        if is_admin:
+            cursor.execute("SELECT id FROM sites WHERE id = ?", (site_id,))
+        else:
+            cursor.execute("SELECT id FROM sites WHERE id = ? AND user_id = ?", (site_id, user_id))
+        if not cursor.fetchone():
+            return None
+        cursor.execute(
+            """
+            SELECT a.date, a.score, a.status_code, a.response_time_ms
+            FROM audits a
+            WHERE a.site_id = ?
+            ORDER BY a.date DESC, a.id DESC
+            LIMIT ?
+            """,
+            (site_id, limit),
+        )
+        return [dict(row) for row in cursor.fetchall()]
+
 
 def add_user_site(user_id, name, url):
     if not url.startswith(('http://', 'https://')):
@@ -264,3 +332,4 @@ def save_audit_result(site_id, audit_data):
 
 # Initialisation automatique au chargement
 init_db()
+
