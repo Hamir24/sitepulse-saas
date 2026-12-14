@@ -7,6 +7,7 @@ Gère l'authentification (sessions sécurisées), l'espace client privé et les 
 import os
 import sys
 import json
+import re
 import urllib.parse
 import ipaddress
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -199,9 +200,29 @@ class SaaSHandler(SimpleHTTPRequestHandler):
                         cfg_data = json.load(f)
                 except Exception:
                     pass
-            # Renvoyer les liens de paiement publics
+            # Only expose valid live Stripe Payment Links. Test links never reach clients.
+            stripe_settings = cfg_data.get("stripe_settings", {})
+            if not isinstance(stripe_settings, dict):
+                stripe_settings = {}
+            stripe_env = {
+                "starter_payment_url": "STRIPE_STARTER_URL",
+                "pro_payment_url": "STRIPE_PRO_URL",
+                "agency_payment_url": "STRIPE_AGENCY_URL",
+            }
+            public_stripe = {}
+            for setting, env_name in stripe_env.items():
+                raw_payment_url = os.environ.get(env_name) or stripe_settings.get(setting) or ""
+                payment_url = raw_payment_url.strip() if isinstance(raw_payment_url, str) else ""
+                if (
+                    not payment_url.lower().startswith("https://buy.stripe.com/")
+                    or "test_" in payment_url.lower()
+                ):
+                    payment_url = ""
+                public_stripe[setting] = payment_url
+
             return self._send_json({
-                "stripe": cfg_data.get("stripe_settings", {}),
+                "stripe": public_stripe,
+                "payments_available": any(public_stripe.values()),
                 "general": cfg_data.get("general", {}),
                 "ai_available": ai_insights.is_enabled()
             })
@@ -228,12 +249,20 @@ class SaaSHandler(SimpleHTTPRequestHandler):
         if path == "/api/register":
             if self._rate_limited("register", 10, 3600):
                 return
-            name = body.get("name", "").strip()
-            email = body.get("email", "").strip()
-            password = body.get("password", "").strip()
+            name = body.get("name", "")
+            email = body.get("email", "")
+            password = body.get("password", "")
+            if not all(isinstance(value, str) for value in (name, email, password)):
+                return self._send_json({"success": False, "error": "Formulaire invalide."}, 400)
+            name = name.strip()
+            email = email.strip().lower()
 
             if not name or not email or not password:
                 return self._send_json({"success": False, "error": "Tous les champs sont requis."}, 400)
+            if len(name) > 100 or len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+                return self._send_json({"success": False, "error": "Nom ou adresse e-mail invalide."}, 400)
+            if len(password) < 12 or len(password) > 128:
+                return self._send_json({"success": False, "error": "Le mot de passe doit contenir entre 12 et 128 caractères."}, 400)
 
             auth_res, err = db.register_user(name, email, password)
             if err:
@@ -244,8 +273,11 @@ class SaaSHandler(SimpleHTTPRequestHandler):
         elif path == "/api/login":
             if self._rate_limited("login", 10, 300):
                 return
-            email = body.get("email", "").strip()
-            password = body.get("password", "").strip()
+            email = body.get("email", "")
+            password = body.get("password", "")
+            if not isinstance(email, str) or not isinstance(password, str):
+                return self._send_json({"success": False, "error": "Identifiants invalides."}, 400)
+            email = email.strip()
 
             auth_res, err = db.login_user(email, password)
             if err:
