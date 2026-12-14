@@ -80,10 +80,10 @@ Vous disposez d'une page de présentation moderne déjà créée :
 
 Le site en ligne est une version de démonstration tant que les étapes ci-dessous ne sont pas terminées.
 
-1. **Conserver les comptes** : le service Render gratuit perd les fichiers locaux lors des redémarrages et redéploiements. Passe le service Web sur un forfait payant puis attache un disque persistant d'au moins 1 Go. Configure `DATABASE_PATH=/var/data/sitepulse.db` dans Render pour écrire la base sur ce disque. Une base Render Postgres payante est une autre option.
+1. **Conserver les comptes** : le service Render gratuit perd les fichiers locaux lors des redémarrages et redéploiements. Passe le service Web sur un forfait payant puis attache un disque persistant d'au moins 1 Go. Configure `DATABASE_PATH=/var/data/sitepulse.db` dans Render pour écrire la base sur ce disque. Le code actuel utilise SQLite. Pour PostgreSQL, il faudra d'abord ajouter et tester la migration dans l'application.
 2. **Configurer les paiements** : crée des liens d'abonnement en mode Live dans Stripe, puis ajoute `STRIPE_STARTER_URL`, `STRIPE_PRO_URL` et `STRIPE_AGENCY_URL` dans l'environnement Render. Les liens de test sont ignorés par l'application.
 3. **Configurer les e-mails** : vérifie ton domaine d'envoi auprès de Resend puis ajoute `RESEND_API_KEY` et `EMAIL_FROM` à Render. Sans fournisseur configuré, l'application indique maintenant que l'e-mail n'est pas parti.
 4. **Publier les informations légales** : ajoute des mentions légales, conditions de vente et politique de confidentialité contenant les informations réelles de l'entreprise, les coordonnées et les pratiques de traitement des données.
-5. **Vérifier le parcours complet** : crée un compte de test, vérifie la réception d'e-mails, effectue un achat Stripe en mode test, puis teste la résiliation et le remboursement avant d'accepter des clients.
+5. **Compléter les parcours compte et facturation** : il manque encore la vérification d'adresse e-mail, la réinitialisation du mot de passe et la synchronisation automatique des abonnements Stripe avec les comptes. Ne configure pas de paiements Live avant d'avoir terminé et testé ces fonctions.
 
 Ne colle jamais de clé API ou de mot de passe dans le dépôt GitHub ni dans une conversation. Ajoute ces valeurs dans **Render > Environment**.
