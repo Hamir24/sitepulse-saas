@@ -23,7 +23,7 @@ CLIENTS_FILE = os.path.join(BASE_DIR, "clients.json")
 REPORTS_DIR = os.path.join(BASE_DIR, "reports")
 
 def run_all():
-    settings = {"saas_name": "SitePulse AI"}
+    settings = {"saas_name": "Épure Web"}
     legacy_clients = []
     if os.path.exists(CLIENTS_FILE):
         try:
@@ -64,7 +64,7 @@ def run_all():
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     os.makedirs(REPORTS_DIR, exist_ok=True)
 
-    print(f"=== {settings.get('saas_name', 'SitePulse AI')} ===")
+    print(f"=== {settings.get('saas_name', 'Épure Web')} ===")
     print(f"[*] Tournée d'inspection lancée le {timestamp}")
     print(f"[*] Nombre de sites clients sous surveillance : {len(clients)}\n")
 
@@ -107,7 +107,7 @@ def run_all():
             send_audit_email(client_email, cname, url, audit_res)
 
     digest = []
-    digest.append(f"# 🛡️ Master Digest Quotidien — {settings.get('saas_name', 'SitePulse AI')}")
+    digest.append(f"# 🛡️ Master Digest Quotidien — {settings.get('saas_name', 'Épure Web')}")
     digest.append(f"**Date :** {timestamp} | **Sites surveillés :** {len(results)}\n")
     scores = [r.get("score", 0) for r in results if r.get("success")]
     avg_score = round(sum(scores) / len(scores), 1) if scores else 0
