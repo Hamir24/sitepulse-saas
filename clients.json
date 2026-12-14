@@ -1,6 +1,6 @@
 {
   "settings": {
-    "saas_name": "SitePulse AI - Surveillance & Audit Web Quotidien",
+    "saas_name": "Épure Web — Audit & surveillance web",
     "alert_threshold_score": 60,
     "notify_on_down": true
   },
