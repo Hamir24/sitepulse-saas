@@ -1,8 +1,8 @@
 {
   "stripe_settings": {
-    "starter_payment_url": "https://buy.stripe.com/test_starter_19",
-    "pro_payment_url": "https://buy.stripe.com/test_pro_49",
-    "agency_payment_url": "https://buy.stripe.com/test_agency_149"
+    "starter_payment_url": "",
+    "pro_payment_url": "",
+    "agency_payment_url": ""
   },
   "email_settings": {
     "provider": "outbox",
