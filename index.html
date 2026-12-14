@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#080b12">
   <link rel="manifest" href="/manifest.json">
-  <title>SitePulse AI — Audit SEO et technique de sites web</title>
+    <title>SitePulse AI — Audit SEO et technique de sites web</title>
+  <meta name="description" content="Auditez la vitesse, le SEO et la sécurité de votre site. Recevez un rapport lisible avec des pistes d'amélioration priorisées.">
+  <meta property="og:title" content="SitePulse AI — Comprenez la santé de votre site">
+  <meta property="og:description" content="Un audit technique clair de la performance, du SEO et de la sécurité de votre site.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -860,6 +865,228 @@
         color: #0f172a !important;
       }
     }
+    /* Premium art direction: crisp vector UI, restrained depth and motion */
+    :root {
+      --bg: #080b12; --bg-surface: #101722; --bg-card: #111925; --bg-card-hover: #172231;
+      --border: rgba(211,224,255,.1); --border-focus: rgba(157,135,255,.68);
+      --primary: #8b78ff; --primary-hover: #7865ed; --primary-glow: rgba(139,120,255,.26);
+      --accent: #66e0d0; --text: #f7f8fc; --text-muted: #a0a8b8; --text-dim: #737e91;
+    }
+    html { scroll-padding-top: 92px; }
+    body {
+      position: relative; isolation: isolate; background: #080b12;
+      background-image: radial-gradient(ellipse at 72% 8%,rgba(87,74,185,.2),transparent 38%),
+        radial-gradient(ellipse at 12% 36%,rgba(37,122,132,.09),transparent 36%),
+        linear-gradient(180deg,#080b12 0%,#0a0e16 54%,#080b12 100%); background-attachment: fixed;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .18;
+      background-image: linear-gradient(rgba(176,190,255,.035) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(176,190,255,.035) 1px,transparent 1px);
+      background-size: 64px 64px; mask-image: linear-gradient(to bottom,black,transparent 80%);
+    }
+    header { background: rgba(8,11,18,.72); border-bottom-color: rgba(211,224,255,.08);
+      backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); }
+    .brand-icon { border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 8px 24px rgba(96,77,230,.28),inset 0 1px rgba(255,255,255,.22); }
+    .btn { border-radius: 12px; transition: transform 220ms cubic-bezier(.2,.8,.2,1),
+      box-shadow 220ms ease,border-color 220ms ease,background-color 220ms ease; }
+    .btn:focus-visible,.nav-links a:focus-visible,.brand:focus-visible,.search-input:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    .hero {
+      display: grid; grid-template-columns: minmax(0,1.02fr) minmax(0,.98fr);
+      align-items: center; column-gap: clamp(32px,5vw,72px); row-gap: 34px;
+      padding: clamp(66px,8vw,108px) 0 34px; text-align: left; isolation: isolate;
+    }
+    .hero-copy { position: relative; z-index: 2; max-width: 650px; }
+    .hero-badge { padding: 7px 13px; margin: 0 0 25px; background: rgba(142,125,255,.09);
+      border-color: rgba(166,151,255,.25); color: #d4ceff; box-shadow: inset 0 1px rgba(255,255,255,.08); }
+    .hero-badge-pulse { animation: badge-pulse 2.6s ease-in-out infinite; }
+    .hero-kicker { display:flex; align-items:center; gap:10px; margin-bottom:14px; color:#858fa2;
+      font-size:.68rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
+    .hero-kicker span:first-child { color:#bdb4ff; }
+    .hero-kicker i { width:28px; height:1px; background:linear-gradient(90deg,rgba(157,135,255,.8),transparent); }
+    .hero h1 { max-width:720px; margin:0 0 20px; font-size:clamp(2.8rem,4.8vw,4.25rem);
+      line-height:1.045; letter-spacing:-.065em; font-weight:700; }
+    .text-gradient { background:linear-gradient(112deg,#fff 12%,#d9dded 58%,#a9a0ff 100%);
+      -webkit-background-clip:text; background-clip:text; }
+    .text-highlight { background:linear-gradient(105deg,#a59aff 10%,#8ddfd6 92%);
+      -webkit-background-clip:text; background-clip:text; }
+    .hero p { max-width:560px; margin:0 0 26px; color:#a9b1c0; font-size:1.02rem; line-height:1.8; }
+    .search-container { max-width:620px; margin:0 0 16px; padding:7px; border:1px solid rgba(211,224,255,.13);
+      border-radius:16px; background:rgba(18,25,37,.84); box-shadow:0 18px 50px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06);
+      backdrop-filter:blur(18px); }
+    .search-container:focus-within { border-color:rgba(161,145,255,.55);
+      box-shadow:0 18px 52px rgba(0,0,0,.28),0 0 0 4px rgba(139,120,255,.09); }
+    .search-form { gap:8px; }
+    .search-input-wrapper { min-width:0; padding:9px 14px; }
+    .search-icon { color:#a99cff; font-size:1.65rem; line-height:1; }
+    .search-input { min-width:0; font-size:.9rem; }
+    .search-input::placeholder { color:#778294; }
+    .search-btn { min-height:52px; padding:12px 16px; border:1px solid rgba(255,255,255,.17);
+      background:linear-gradient(125deg,#9b85ff 0%,#7769ec 54%,#4e94a4 120%);
+      box-shadow:0 9px 25px rgba(112,91,237,.27),inset 0 1px rgba(255,255,255,.24); font-size:.9rem; }
+    .search-btn:hover { transform:translateY(-2px); box-shadow:0 14px 30px rgba(112,91,237,.36),inset 0 1px rgba(255,255,255,.24); }
+    .search-btn-arrow { font-size:1.08rem; transition:transform 180ms ease; }
+    .search-btn:hover .search-btn-arrow { transform:translate(2px,-2px); }
+    .hero-assurance { display:flex; align-items:center; flex-wrap:wrap; gap:9px; color:#8d98aa; font-size:.76rem; }
+    .assurance-check { display:inline-grid; width:17px; height:17px; place-items:center; border:1px solid rgba(102,224,208,.35);
+      border-radius:50%; background:rgba(102,224,208,.1); color:#8de8d9; font-size:.66rem; }
+    .hero-assurance i { width:3px; height:3px; margin:0 2px; border-radius:50%; background:#566174; }
+
+    .hero-visual { --tilt-x:0deg; --tilt-y:0deg; position:relative; display:grid; min-height:500px;
+      place-items:center; perspective:1350px; transform-style:preserve-3d; isolation:isolate; }
+    .hero-visual::before { content:""; position:absolute; z-index:-2; width:82%; aspect-ratio:1; border-radius:50%;
+      background:radial-gradient(circle,rgba(115,91,233,.22),rgba(64,139,148,.08) 38%,transparent 70%);
+      filter:blur(20px); animation:ambient-breathe 8s ease-in-out infinite; }
+    .visual-grid { position:absolute; z-index:-1; inset:6% 2%; border:1px solid rgba(180,190,255,.07); border-radius:50%;
+      background-image:linear-gradient(rgba(174,185,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(174,185,255,.055) 1px,transparent 1px);
+      background-size:32px 32px; mask-image:radial-gradient(ellipse,black 8%,transparent 69%); transform:rotateX(62deg) rotateZ(-17deg) scale(1.12); }
+    .visual-orbit { position:absolute; z-index:-1; border:1px solid rgba(175,164,255,.12); border-radius:50%; pointer-events:none; }
+    .orbit-one { width:92%; height:52%; animation:orbit-a 16s linear infinite; }
+    .orbit-two { width:78%; height:74%; border-color:rgba(102,224,208,.1); animation:orbit-b 20s linear infinite; }
+    .preview-window { position:relative; z-index:1; width:min(100%,535px); overflow:hidden;
+      border:1px solid rgba(219,225,255,.18); border-radius:22px;
+      background:linear-gradient(145deg,rgba(27,35,54,.98),rgba(12,18,28,.98) 62%);
+      box-shadow:0 48px 95px rgba(0,0,0,.46),0 12px 34px rgba(78,76,164,.2),inset 0 1px rgba(255,255,255,.11);
+      transform:rotateX(calc(3deg + var(--tilt-x))) rotateY(calc(-8deg + var(--tilt-y))) rotateZ(-1deg);
+      transform-style:preserve-3d; animation:preview-float 7.5s ease-in-out infinite; transition:box-shadow 300ms ease,border-color 300ms ease; }
+    .hero-visual:hover .preview-window { border-color:rgba(178,164,255,.35);
+      box-shadow:0 52px 110px rgba(0,0,0,.5),0 14px 42px rgba(78,76,164,.27),inset 0 1px rgba(255,255,255,.14);
+      animation-play-state:paused; }
+    .preview-chrome { display:flex; height:44px; align-items:center; justify-content:space-between; gap:12px; padding:0 15px;
+      border-bottom:1px solid rgba(211,224,255,.08); background:rgba(6,10,17,.34); }
+    .chrome-dots { display:flex; gap:5px; }
+    .chrome-dots i { width:6px; height:6px; border-radius:50%; background:#526071; }
+    .chrome-dots i:first-child { background:#fa827f; }.chrome-dots i:nth-child(2) { background:#f5c56c; }.chrome-dots i:nth-child(3) { background:#6fd1aa; }
+    .chrome-address { display:flex; min-width:0; align-items:center; gap:6px; color:#8691a3; font-size:.65rem; }
+    .chrome-address b { color:#77dbc8; font-size:.85rem; }
+    .preview-demo-tag,.preview-date,.preview-panel-heading>span:last-child { color:#949bb0; font-size:.53rem; font-weight:700; letter-spacing:.1em; }
+    .preview-demo-tag { padding:4px 6px; border:1px solid rgba(181,165,255,.17); border-radius:6px; background:rgba(139,120,255,.1); color:#c3b9ff; }
+    .preview-body { padding:22px 24px 17px; }
+    .preview-heading,.preview-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .preview-heading small { color:#8e98aa; font-size:.58rem; font-weight:700; letter-spacing:.15em; }
+    .preview-heading h2 { margin-top:5px; color:#f7f8fd; font-size:1.1rem; font-weight:650; letter-spacing:-.035em; }
+    .preview-date { color:#7e899a; }
+    .preview-summary { display:flex; align-items:center; gap:14px; margin:18px 0 15px; padding:15px;
+      border:1px solid rgba(208,215,255,.09); border-radius:15px;
+      background:linear-gradient(112deg,rgba(139,120,255,.13),rgba(102,224,208,.04)); }
+    .counter-ring { position:relative; display:grid; width:64px; flex:0 0 64px; aspect-ratio:1; place-items:center; }
+    .counter-ring svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+    .counter-ring circle { fill:none; stroke-width:3; }.counter-track { stroke:rgba(211,224,255,.12); }
+    .counter-arc { stroke:#a99cff; stroke-dasharray:111 302; stroke-linecap:round; filter:drop-shadow(0 0 5px rgba(169,156,255,.65)); animation:ring-draw 1.5s ease both; }
+    .counter-ring>span { color:#f8f8ff; font-size:1.08rem; font-weight:750; letter-spacing:-.07em; }
+    .counter-ring>span span { color:#b8acff; font-size:.72rem; }
+    .counter-copy { display:grid; gap:3px; }.counter-copy strong { color:#eef0fa; font-size:.79rem; }
+    .counter-copy>span { max-width:175px; color:#929caf; font-size:.67rem; line-height:1.45; }
+    .summary-mark { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; margin-left:auto;
+      border:1px solid rgba(120,218,208,.15); border-radius:12px; background:rgba(102,224,208,.08); color:#8de0d5; }
+    .preview-panel { padding:14px 15px 8px; border:1px solid rgba(208,215,255,.08); border-radius:15px; background:rgba(6,10,17,.34); }
+    .preview-panel-heading { margin-bottom:8px; }.preview-panel-heading>strong { color:#dfe3ef; font-size:.74rem; }
+    .preview-panel-heading>span:last-child { color:#738094; font-size:.5rem; }
+    .preview-signal { display:grid; grid-template-columns:23px minmax(110px,1.1fr) minmax(60px,1fr) 20px;
+      align-items:center; gap:9px; min-height:38px; border-top:1px solid rgba(211,224,255,.055); }
+    .signal-icon { display:grid; width:22px; height:22px; place-items:center; border-radius:7px; font-size:.73rem; font-weight:700; }
+    .signal-icon.violet { background:rgba(155,135,255,.12); color:#b1a3ff; }
+    .signal-icon.cyan { background:rgba(102,193,224,.11); color:#8dd4eb; }
+    .signal-icon.green { background:rgba(102,224,190,.1); color:#83dfc5; }
+    .signal-icon.amber { background:rgba(240,185,106,.11); color:#e8bd7d; }
+    .preview-signal>span:nth-child(2) { overflow:hidden; color:#c0c7d4; font-size:.66rem; text-overflow:ellipsis; white-space:nowrap; }
+    .preview-signal>i { display:block; height:4px; overflow:hidden; border-radius:20px; background:rgba(210,220,245,.09); }
+    .preview-signal>i>b { display:block; width:var(--signal-width); height:100%; border-radius:inherit;
+      background:linear-gradient(90deg,#8f7cff,#73d9cf); transform-origin:left; animation:line-reveal 1.1s ease both; }
+    .preview-signal>small { color:#758195; font-size:.58rem; text-align:right; }
+    .preview-footer { display:flex; align-items:center; gap:8px; padding-top:13px; color:#838da0; font-size:.62rem; }
+    .preview-footer>span:first-child { color:#b4a7ff; }.preview-footer>b { margin-left:auto; color:#8bddcf; }
+    .floating-chip { position:absolute; z-index:3; display:flex; align-items:center; gap:10px; min-width:204px; padding:11px 13px;
+      border:1px solid rgba(211,224,255,.16); border-radius:14px; background:rgba(17,23,35,.88);
+      box-shadow:0 18px 45px rgba(0,0,0,.33),inset 0 1px rgba(255,255,255,.1);
+      backdrop-filter:blur(16px); transform:translateZ(48px); animation:chip-float 6s ease-in-out infinite; }
+    .floating-chip>span:last-child { display:grid; gap:2px; }.floating-chip strong { color:#ecedf4; font-size:.7rem; font-weight:650; }
+    .floating-chip small { color:#8791a2; font-size:.6rem; }.chip-top { top:12%; right:-3%; }.chip-bottom { bottom:10%; left:-4%; animation-delay:-2.7s; }
+    .chip-live,.chip-spark { display:grid; width:30px; height:30px; flex:0 0 30px; place-items:center; border-radius:10px; }
+    .chip-live { border:1px solid rgba(102,224,190,.19); background:rgba(102,224,190,.09); }
+    .chip-live::after { content:""; width:7px; height:7px; border-radius:50%; background:#70d9b5; box-shadow:0 0 12px rgba(112,217,181,.8); animation:badge-pulse 2.6s infinite; }
+    .chip-spark { border:1px solid rgba(181,165,255,.16); background:rgba(139,120,255,.12); color:#b9adff; }
+
+    .stats-strip { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin:2px 0 84px;
+      padding:13px 0; border-top:1px solid rgba(211,224,255,.09); border-bottom:1px solid rgba(211,224,255,.09); }
+    .hero .stat-pill { padding:12px 20px; border:0; border-right:1px solid rgba(211,224,255,.09); border-radius:0; background:transparent; text-align:left; }
+    .hero .stat-pill:last-child { border-right:0; }.hero .stat-number { color:#e6e8f2; font-size:.95rem; font-weight:700; letter-spacing:-.02em; }
+    .hero .stat-desc { margin-top:3px; color:#7f8a9b; font-size:.72rem; }
+
+    .section-header { margin-bottom:44px; }.section-header h2 { font-size:clamp(1.8rem,3.2vw,2.5rem); letter-spacing:-.055em; }
+    .feature-card,.step-card,.price-card { border-color:rgba(211,224,255,.09);
+      background:linear-gradient(145deg,rgba(21,30,45,.9),rgba(13,19,29,.94)); box-shadow:inset 0 1px rgba(255,255,255,.035);
+      transition:transform 300ms cubic-bezier(.2,.8,.2,1),border-color 300ms ease,box-shadow 300ms ease,opacity 500ms ease; }
+    .feature-card { position:relative; overflow:hidden; }.feature-card::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
+      background:radial-gradient(ellipse at 0% 0%,rgba(139,120,255,.14),transparent 58%); transition:opacity 300ms ease; }
+    .feature-card:hover { border-color:rgba(159,145,255,.26); box-shadow:0 22px 48px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.07);
+      transform:translateY(-5px) perspective(700px) rotateX(1deg); }.feature-card:hover::before { opacity:1; }
+    .step-card:hover { border-color:rgba(159,145,255,.23); transform:translateY(-4px); }
+    .price-card { border-radius:22px; }.price-card:hover { border-color:rgba(159,145,255,.25); box-shadow:0 25px 55px rgba(0,0,0,.24);
+      transform:translateY(-4px); }
+    .price-card.featured { border-color:rgba(160,145,255,.62); background:radial-gradient(ellipse at 50% 0%,rgba(139,120,255,.17),transparent 54%),
+      linear-gradient(180deg,rgba(21,29,46,.98),rgba(13,19,29,.98)); box-shadow:0 24px 60px rgba(50,42,120,.2); }
+    .price-card.featured:hover { transform:scale(1.02) translateY(-4px); }
+    .price-card.featured .popular-tag { border:1px solid rgba(255,255,255,.22); box-shadow:0 8px 22px rgba(115,91,233,.27); }
+    .feature-icon-box { border-color:rgba(160,145,255,.18); background:linear-gradient(140deg,rgba(139,120,255,.14),rgba(102,224,208,.06));
+      box-shadow:inset 0 1px rgba(255,255,255,.07); }
+    .step-badge { border:1px solid rgba(255,255,255,.18); background:linear-gradient(135deg,#8b78ff,#638fbe);
+      box-shadow:0 8px 20px rgba(120,102,235,.18),inset 0 1px rgba(255,255,255,.2); }
+    .modal-box { border-color:rgba(211,224,255,.14); background:rgba(16,23,34,.96); backdrop-filter:blur(24px); }
+    .reveal-on-scroll { opacity:0; transform:translateY(18px) scale(.99);
+      transition:opacity 550ms ease var(--reveal-delay,0ms),transform 550ms cubic-bezier(.2,.8,.2,1) var(--reveal-delay,0ms); }
+    .reveal-on-scroll.is-visible { opacity:1; transform:translateY(0) scale(1); }
+
+    @keyframes badge-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(112,217,181,.42); } 50% { box-shadow:0 0 0 6px rgba(112,217,181,0); } }
+    @keyframes ambient-breathe { 0%,100% { opacity:.72; transform:scale(.96); } 50% { opacity:1; transform:scale(1.06); } }
+    @keyframes preview-float { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
+    @keyframes chip-float { 0%,100% { translate:0 0; } 50% { translate:0 -7px; } }
+    @keyframes orbit-a { from { transform:rotate(-24deg); } to { transform:rotate(336deg); } }
+    @keyframes orbit-b { from { transform:rotate(38deg); } to { transform:rotate(-322deg); } }
+    @keyframes ring-draw { from { stroke-dasharray:0 302; } to { stroke-dasharray:111 302; } }
+    @keyframes line-reveal { from { transform:scaleX(0); opacity:.35; } to { transform:scaleX(1); opacity:1; } }
+
+    @media (max-width:1100px) {
+      .hero { grid-template-columns:minmax(0,1fr) minmax(0,.9fr); column-gap:30px; }
+      .hero-visual { min-height:455px; }.chip-top { right:-1%; }.chip-bottom { left:-1%; }
+    }
+    @media (max-width:920px) {
+      .hero { grid-template-columns:1fr; row-gap:18px; padding-top:62px; }
+      .hero-copy { max-width:740px; }.hero-visual { width:min(100%,680px); min-height:510px; margin:0 auto; }
+      .preview-window { width:min(100%,590px); }.stats-strip { margin-bottom:66px; }
+    }
+    @media (max-width:640px) {
+      header { padding:12px 16px; }.nav-container { gap:12px; }.brand { gap:8px; }.brand-title { font-size:1.05rem; }
+      .brand-tag { display:none; }.nav-actions { gap:7px; }.nav-actions .btn { padding:9px 11px; font-size:.76rem; }
+      .hero { padding-top:46px; row-gap:8px; }.hero-badge { margin-bottom:20px; font-size:.72rem; }
+      .hero-kicker { font-size:.59rem; letter-spacing:.11em; }.hero h1 { font-size:clamp(2.42rem,10.8vw,3.3rem); letter-spacing:-.068em; }
+      .hero p { font-size:.94rem; }.search-form { flex-direction:column; }.search-input-wrapper { min-height:48px; }
+      .search-btn { width:100%; }.hero-visual { min-height:420px; margin-top:12px; }
+      .preview-window { border-radius:18px; transform:none; animation:none; }.hero-visual:hover .preview-window { animation:none; }
+      .preview-body { padding:17px 14px 14px; }.preview-signal { grid-template-columns:22px minmax(88px,1.1fr) minmax(50px,.8fr) 18px; gap:7px; }
+      .preview-signal>span:nth-child(2) { font-size:.61rem; }.floating-chip { min-width:auto; padding:8px 9px; gap:7px; }
+      .floating-chip strong { font-size:.61rem; }.floating-chip small { font-size:.52rem; }
+      .chip-top { top:2%; right:-2%; }.chip-bottom { bottom:0; left:-2%; }
+      .stats-strip { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:10px; }
+      .hero .stat-pill { padding:12px 9px; }.hero .stat-pill:nth-child(2) { border-right:0; }
+      .hero .stat-pill:nth-child(-n+2) { border-bottom:1px solid rgba(211,224,255,.09); }
+      .hero .stat-number { font-size:.82rem; }.hero .stat-desc { font-size:.64rem; }
+      .section-header h2 { font-size:1.82rem; }
+      .feature-card,.step-card,.price-card,.feature-card:hover,.step-card:hover,.price-card:hover,.price-card.featured:hover { transform:none; }
+      .reveal-on-scroll { transform:translateY(12px); }
+    }
+    @media (max-width:400px) {
+      .container { padding-right:17px; padding-left:17px; }.floating-chip,.preview-date { display:none; }
+      .preview-signal { grid-template-columns:22px minmax(82px,1fr) 46px 16px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+      .preview-window { transform:none !important; }
+    }
   </style>
 </head>
 <body>
@@ -938,61 +1165,88 @@
 
     <!-- Hero Section -->
     <section class="hero" id="audit-live">
-      <div class="hero-badge">
-        <span class="hero-badge-pulse"></span>
-        <span>Audit web en direct • Analyse de critères techniques</span>
+      <div class="hero-copy">
+        <div class="hero-badge"><span class="hero-badge-pulse"></span><span>Audit technique à la demande</span></div>
+        <div class="hero-kicker"><span>SitePulse AI</span><i></i><span>Clair. Mesurable. Actionnable.</span></div>
+        <h1>
+          <span class="text-gradient">Voyez ce qui freine votre site.</span><br>
+          <span class="text-highlight">Décidez quoi améliorer.</span>
+        </h1>
+        <p>Un audit lisible de la vitesse, du SEO et de la sécurité de votre site. Les points à corriger deviennent des priorités concrètes.</p>
+
+        <div class="search-container">
+          <form class="search-form" onsubmit="handleLiveAudit(event)">
+            <div class="search-input-wrapper">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input type="text" id="audit-input" class="search-input"
+                placeholder="Entrez l'URL d'un site (ex: https://monsite.fr)"
+                value="https://example.com" aria-label="Adresse du site à auditer" required>
+            </div>
+            <button type="submit" class="btn btn-primary search-btn" id="audit-submit-btn">
+              <span>⚡ Lancer l'audit</span><span class="search-btn-arrow" aria-hidden="true">↗</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="hero-assurance">
+          <span class="assurance-check" aria-hidden="true">✓</span><span>Mesures techniques réelles</span>
+          <i></i><span>Rapport clair, sans jargon</span>
+        </div>
       </div>
 
-      <h1>
-        <span class="text-gradient">Ne laissez aucune panne ni erreur SEO</span><br>
-        <span class="text-highlight">coûter des clients à votre entreprise.</span>
-      </h1>
+      <div class="hero-visual" data-tilt role="img" aria-label="Aperçu illustratif de l'interface SitePulse AI et de ses contrôles de vitesse, SEO et sécurité.">
+        <div class="visual-grid" aria-hidden="true"></div>
+        <div class="visual-orbit orbit-one" aria-hidden="true"></div>
+        <div class="visual-orbit orbit-two" aria-hidden="true"></div>
 
-      <p>
-        Auditez un site en direct : disponibilité, vitesse, SEO, certificat SSL, balises et en-têtes de sécurité.
-      </p>
-
-      <!-- Formulaire d'Audit Interactif en Direct -->
-      <div class="search-container">
-        <form class="search-form" onsubmit="handleLiveAudit(event)">
-          <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input 
-              type="text" 
-              id="audit-input" 
-              class="search-input" 
-              placeholder="Entrez l'URL d'un site (ex: https://monsite.fr)" 
-              value="https://example.com" 
-              required
-            >
+        <div class="preview-window">
+          <div class="preview-chrome">
+            <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="chrome-address"><b aria-hidden="true">⌑</b> SitePulse / rapport</span>
+            <span class="preview-demo-tag">ILLUSTRATION</span>
           </div>
-          <button type="submit" class="btn btn-primary search-btn" id="audit-submit-btn">
-            <span>⚡ Lancer l'Audit en Direct</span>
-          </button>
-        </form>
+
+          <div class="preview-body">
+            <div class="preview-heading">
+              <div><small>RAPPORT D'AUDIT</small><h2>Vue d'ensemble</h2></div>
+              <span class="preview-date">À LA DEMANDE</span>
+            </div>
+
+            <div class="preview-summary">
+              <div class="counter-ring">
+                <svg viewBox="0 0 112 112" aria-hidden="true">
+                  <circle class="counter-track" cx="56" cy="56" r="48"></circle>
+                  <circle class="counter-arc" cx="56" cy="56" r="48"></circle>
+                </svg>
+                <span>10<span>+</span></span>
+              </div>
+              <div class="counter-copy"><strong>points contrôlés</strong><span>Une vue claire des critères vérifiés</span></div>
+              <span class="summary-mark" aria-hidden="true">↗</span>
+            </div>
+
+            <div class="preview-panel">
+              <div class="preview-panel-heading"><strong>Signaux analysés</strong><span>APERÇU VISUEL</span></div>
+              <div class="preview-signal"><span class="signal-icon violet" aria-hidden="true">↗</span><span>Performance</span><i><b style="--signal-width:76%"></b></i><small>01</small></div>
+              <div class="preview-signal"><span class="signal-icon cyan" aria-hidden="true">⌕</span><span>Référencement SEO</span><i><b style="--signal-width:88%"></b></i><small>02</small></div>
+              <div class="preview-signal"><span class="signal-icon green" aria-hidden="true">✓</span><span>Sécurité HTTPS</span><i><b style="--signal-width:68%"></b></i><small>03</small></div>
+              <div class="preview-signal"><span class="signal-icon amber" aria-hidden="true">◎</span><span>Structure & balises</span><i><b style="--signal-width:82%"></b></i><small>04</small></div>
+            </div>
+
+            <div class="preview-footer"><span aria-hidden="true">✦</span><span>Les résultats sont mesurés lors de chaque audit.</span><b aria-hidden="true">↗</b></div>
+          </div>
+        </div>
+
+        <div class="floating-chip chip-top"><i class="chip-live" aria-hidden="true"></i><span><strong>Audit en direct</strong><small>À la demande, en quelques clics</small></span></div>
+        <div class="floating-chip chip-bottom"><i class="chip-spark" aria-hidden="true">✦</i><span><strong>Rapport actionnable</strong><small>Des priorités, pas du jargon</small></span></div>
       </div>
 
-      <!-- Stats Strip -->
       <div class="stats-strip">
-        <div class="stat-card stat-pill">
-          <div class="stat-number">10+</div>
-          <div class="stat-desc">Critères techniques analysés</div>
-        </div>
-        <div class="stat-card stat-pill">
-          <div class="stat-number">À la demande</div>
-          <div class="stat-desc">Audit en direct</div>
-        </div>
-        <div class="stat-card stat-pill">
-          <div class="stat-number">Planifiable</div>
-          <div class="stat-desc">Avec un planificateur externe</div>
-        </div>
-        <div class="stat-card stat-pill">
-          <div class="stat-number">0 Code</div>
-          <div class="stat-desc">Prêt à l'Emploi Clé en Main</div>
-        </div>
+        <div class="stat-card stat-pill"><div class="stat-number">10+</div><div class="stat-desc">Critères techniques analysés</div></div>
+        <div class="stat-card stat-pill"><div class="stat-number">À la demande</div><div class="stat-desc">Audit en direct</div></div>
+        <div class="stat-card stat-pill"><div class="stat-number">Planifiable</div><div class="stat-desc">Avec un planificateur externe</div></div>
+        <div class="stat-card stat-pill"><div class="stat-number">Sans code</div><div class="stat-desc">Aucune installation nécessaire</div></div>
       </div>
     </section>
-
     <!-- Résultat d'Audit en Direct -->
     <section id="result-section">
       <div class="result-card">
@@ -1785,6 +2039,42 @@
       }
     }
 
+    (function initMotionDesign() {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const visual = document.querySelector("[data-tilt]");
+
+      if (visual && !reduceMotion.matches &&
+          window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        visual.addEventListener("pointermove", (event) => {
+          const bounds = visual.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+          const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+          visual.style.setProperty("--tilt-x", (y * -5).toFixed(2) + "deg");
+          visual.style.setProperty("--tilt-y", (x * 7).toFixed(2) + "deg");
+        });
+        visual.addEventListener("pointerleave", () => {
+          visual.style.setProperty("--tilt-x", "0deg");
+          visual.style.setProperty("--tilt-y", "0deg");
+        });
+      }
+
+      if ("IntersectionObserver" in window && !reduceMotion.matches) {
+        const observer = new IntersectionObserver((entries, activeObserver) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              activeObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll(".feature-card, .step-card, .price-card").forEach((card, index) => {
+          card.classList.add("reveal-on-scroll");
+          card.style.setProperty("--reveal-delay", ((index % 3) * 75) + "ms");
+          observer.observe(card);
+        });
+      }
+    })();
     initApp();
   </script>
 
